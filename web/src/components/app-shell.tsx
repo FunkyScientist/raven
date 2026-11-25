@@ -132,13 +132,20 @@ function AccountMenu({ collapsed = false }: { collapsed?: boolean }) {
     <Dropdown>
       <DropdownTrigger
         aria-label="Account"
-        className="flex w-full items-center gap-2.5 overflow-hidden rounded-md px-2 py-1.5 text-left transition-colors hover:bg-surface-2 data-[state=open]:bg-surface-2"
+        className={cn(
+          "flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-md px-2 text-left transition-colors hover:bg-surface-2 data-[state=open]:bg-surface-2",
+          collapsed && "justify-center px-0",
+        )}
       >
         <div className="grid size-6 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent/80 to-accent/30 text-[11px] font-semibold uppercase text-accent-fg shadow-[inset_0_1px_0_oklch(1_0_0/0.3)]">
           {me?.email?.[0] ?? "·"}
         </div>
-        <span className={cn("min-w-0 flex-1 truncate text-[13px] text-fg-muted transition-opacity duration-200", collapsed && "opacity-0")}>{me?.email ?? " "}</span>
-        <ChevronsUpDown className={cn("size-3.5 shrink-0 text-fg-subtle", collapsed && "hidden")} />
+        {!collapsed && (
+          <>
+            <span className="min-w-0 flex-1 animate-fade-in truncate text-[13px] text-fg-muted">{me?.email ?? " "}</span>
+            <ChevronsUpDown className="size-3.5 shrink-0 text-fg-subtle" />
+          </>
+        )}
       </DropdownTrigger>
       <DropdownContent align={collapsed ? "end" : "start"} side={collapsed ? "right" : "top"} className={collapsed ? "w-60" : "w-[var(--radix-dropdown-menu-trigger-width)]"}>
         {collapsed && me?.email && <div className="truncate px-2 pb-1.5 pt-1 text-xs text-fg-subtle">{me.email}</div>}
@@ -186,13 +193,16 @@ function HealthPill({ collapsed = false }: { collapsed?: boolean }) {
         <span className={cn("absolute inset-0 animate-ping rounded-full opacity-50 [animation-duration:2.2s]", dot)} />
         <span className={cn("relative size-2 rounded-full", dot)} />
       </span>
-      <span className={cn("min-w-0 flex-1 truncate whitespace-nowrap transition-opacity duration-200", collapsed && "opacity-0")}>{label}</span>
+      {!collapsed && <span className="min-w-0 flex-1 animate-fade-in truncate whitespace-nowrap">{label}</span>}
       {live === "live" && !collapsed && <span className="font-mono text-[10px] uppercase tracking-wider text-fg-subtle">Live</span>}
     </>
   );
   const cls = cn(
-    "flex h-8 items-center gap-2.5 overflow-hidden rounded-md border px-[11px] text-xs transition-colors",
-    tone === "danger" ? "border-danger/25 bg-danger/[0.06] text-fg hover:bg-danger/10" : "border-border bg-surface/60 text-fg-muted",
+    "flex h-8 items-center gap-2.5 overflow-hidden rounded-md border text-xs transition-colors",
+    collapsed
+      ? // collapsed: just the dot, centred like the icons above, no box
+        cn("justify-center border-transparent px-0 hover:bg-surface-2/60", tone === "danger" && "bg-danger/10 hover:bg-danger/15")
+      : cn("px-[11px]", tone === "danger" ? "border-danger/25 bg-danger/[0.06] text-fg hover:bg-danger/10" : "border-border bg-surface/60 text-fg-muted"),
   );
   return (
     <Tip show={collapsed} content={live === "live" ? `${label} · live` : label}>
@@ -306,10 +316,10 @@ function SidebarContent({ collapsed = false, mobile = false }: { collapsed?: boo
           ))}
         </nav>
       </div>
-      <div className="mt-auto space-y-2 p-3">
+      <div className={cn("mt-auto p-3", collapsed ? "space-y-1" : "space-y-2")}>
         {!mobile && <CollapseToggle collapsed={collapsed} />}
         <HealthPill collapsed={collapsed} />
-        <div className="border-t border-border pt-2">
+        <div className={cn("border-t border-border", collapsed ? "mt-2 pt-2" : "pt-2")}>
           <AccountMenu collapsed={collapsed} />
         </div>
       </div>
