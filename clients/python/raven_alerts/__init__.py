@@ -33,6 +33,10 @@ __version__ = "0.1.0"
 
 log = logging.getLogger("raven_alerts")
 
+# A private table: the module-level mimetypes functions read the Windows registry,
+# which maps .csv to Excel and varies between machines.
+_types = mimetypes.MimeTypes()
+
 
 @dataclass
 class RavenError:
@@ -66,7 +70,7 @@ class RavenRequestError(Exception):
 def attach_bytes(filename: str, data: bytes, content_type: Optional[str] = None) -> Dict[str, str]:
     return {
         "filename": filename,
-        "contentType": content_type or mimetypes.guess_type(filename)[0] or "application/octet-stream",
+        "contentType": content_type or _types.guess_type(filename)[0] or "application/octet-stream",
         "contentBase64": base64.b64encode(data).decode("ascii"),
     }
 
