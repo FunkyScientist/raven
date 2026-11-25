@@ -1,0 +1,11 @@
+.git
+.env
+bin
+tmp
+data
+web/node_modules
+web/dist
+clients/ts/node_modules
+clients/ts/dist
+internal/web/dist/assets
+**/__pycache__

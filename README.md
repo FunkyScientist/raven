@@ -82,7 +82,7 @@ raven.send_async("warning", "Disk 85%", "db-1 /var at 85%")  # fire and forget
 
 ## Run it locally
 
-Needs Go 1.25+, Node 22+ and Docker.
+Needs Go 1.26+, Node 22+ and Docker.
 
 ```bash
 docker compose -f docker-compose.dev.yml up -d      # Postgres on :5433, Mailpit on :8025
