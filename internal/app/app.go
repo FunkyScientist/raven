@@ -14,10 +14,17 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/FunkyScientist/raven/internal/admin"
+	"github.com/FunkyScientist/raven/internal/api"
+	"github.com/FunkyScientist/raven/internal/attachments"
 	"github.com/FunkyScientist/raven/internal/config"
+	"github.com/FunkyScientist/raven/internal/core"
+	"github.com/FunkyScientist/raven/internal/crypto"
 	"github.com/FunkyScientist/raven/internal/db"
 	"github.com/FunkyScientist/raven/internal/events"
 	"github.com/FunkyScientist/raven/internal/httpx"
+	"github.com/FunkyScientist/raven/internal/pipeline"
+	"github.com/FunkyScientist/raven/internal/providers"
+	"github.com/FunkyScientist/raven/internal/providers/discord"
 	"github.com/FunkyScientist/raven/internal/queue"
 	"github.com/FunkyScientist/raven/internal/web"
 )
@@ -29,6 +36,8 @@ type App struct {
 	Queue *queue.Client
 	Bus   *events.Bus
 	Admin *admin.Server
+	Svc   *pipeline.Service
+	API   *api.Server
 }
 
 // Run starts Raven and blocks until ctx is cancelled.
@@ -49,16 +58,35 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, version stri
 		return err
 	}
 
+	keys, err := crypto.New(cfg.MasterKey, cfg.MasterKeyOld)
+	if err != nil {
+		return err
+	}
+	store, err := attachments.New(cfg.DataDir)
+	if err != nil {
+		return err
+	}
+	registry := providers.Registry{
+		core.Discord: discord.New(),
+	}
+
 	a := &App{Cfg: cfg, Log: log, Pool: pool, Bus: events.New()}
-	a.Admin = admin.New(admin.Deps{Cfg: cfg, Log: log, Pool: pool, Bus: a.Bus, Version: version})
+	a.Svc = pipeline.New(pool, keys, registry, a.Bus, store, log, pipeline.Limits{
+		MaxAttachmentBytes: int64(cfg.MaxAttachmentMB) << 20,
+		MaxAlertBytes:      int64(cfg.MaxAlertMB) << 20,
+		MaxFiles:           10,
+	})
+	a.API = api.New(a.Svc, log)
+	a.Admin = admin.New(admin.Deps{Cfg: cfg, Log: log, Pool: pool, Bus: a.Bus, Svc: a.Svc, Version: version})
 	if err := a.Admin.EnsureSetupToken(ctx); err != nil {
 		return err
 	}
 
-	a.Queue, err = queue.New(queue.Options{Pool: pool, Log: log, Workers: cfg.Workers})
+	a.Queue, err = queue.New(queue.Options{Pool: pool, Log: log, Workers: cfg.Workers, Register: a.Svc.Register})
 	if err != nil {
 		return err
 	}
+	a.Svc.River = a.Queue
 	if err := a.Queue.Start(ctx); err != nil {
 		return err
 	}
@@ -105,6 +133,7 @@ func (a *App) apiRouter() http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID, httpx.RealIP(a.Cfg.TrustedProxies), httpx.Logger(a.Log, "api"), middleware.Recoverer)
 	r.Get("/healthz", a.health)
+	a.API.Mount(r)
 	return r
 }
 

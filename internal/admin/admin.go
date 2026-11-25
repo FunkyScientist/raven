@@ -23,6 +23,7 @@ import (
 	"github.com/FunkyScientist/raven/internal/db/gen"
 	"github.com/FunkyScientist/raven/internal/events"
 	"github.com/FunkyScientist/raven/internal/httpx"
+	"github.com/FunkyScientist/raven/internal/pipeline"
 )
 
 type Deps struct {
@@ -30,8 +31,17 @@ type Deps struct {
 	Log  *slog.Logger
 	Pool *pgxpool.Pool
 	Bus  *events.Bus
+	Svc  *pipeline.Service
+	WA   WhatsApp
 
 	Version string
+}
+
+// WhatsApp is the subset of the WhatsApp manager the admin API needs.
+type WhatsApp interface {
+	Start(ctx context.Context, id uuid.UUID)
+	Remove(ctx context.Context, id uuid.UUID)
+	Check(ctx context.Context, id uuid.UUID) (gen.Connection, error)
 }
 
 type Server struct {
@@ -104,6 +114,9 @@ func (s *Server) newAPI(r chi.Router) huma.API {
 	s.registerProjects(api)
 	s.registerAudit(api)
 	s.registerSystem(api)
+	s.registerConnections(api)
+	s.registerDestinations(api)
+	s.registerAlerts(api)
 	return api
 }
 

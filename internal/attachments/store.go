@@ -1,0 +1,78 @@
+// Package attachments stores alert files content-addressed on disk.
+package attachments
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+)
+
+type Store struct {
+	Dir string // <data>/attachments
+}
+
+func New(dataDir string) (*Store, error) {
+	dir := filepath.Join(dataDir, "attachments")
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		return nil, fmt.Errorf("create attachments dir: %w", err)
+	}
+	return &Store{Dir: dir}, nil
+}
+
+var ErrTooLarge = errors.New("attachment too large")
+
+type Saved struct {
+	SHA256 []byte
+	Path   string // relative: ab/cd/<sha>
+	Size   int64
+}
+
+// Save writes r to disk (at most limit bytes) and returns its content address.
+func (s *Store) Save(r io.Reader, limit int64) (Saved, error) {
+	tmp, err := os.CreateTemp(s.Dir, ".upload-*")
+	if err != nil {
+		return Saved{}, err
+	}
+	defer os.Remove(tmp.Name())
+	h := sha256.New()
+	n, err := io.Copy(io.MultiWriter(tmp, h), io.LimitReader(r, limit+1))
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return Saved{}, err
+	}
+	if n > limit {
+		return Saved{}, ErrTooLarge
+	}
+	sum := h.Sum(nil)
+	hexsum := hex.EncodeToString(sum)
+	rel := filepath.Join(hexsum[0:2], hexsum[2:4], hexsum)
+	dst := filepath.Join(s.Dir, rel)
+	if _, err := os.Stat(dst); err == nil {
+		return Saved{SHA256: sum, Path: filepath.ToSlash(rel), Size: n}, nil
+	}
+	if err := os.MkdirAll(filepath.Dir(dst), 0o750); err != nil {
+		return Saved{}, err
+	}
+	if err := os.Rename(tmp.Name(), dst); err != nil {
+		return Saved{}, err
+	}
+	return Saved{SHA256: sum, Path: filepath.ToSlash(rel), Size: n}, nil
+}
+
+// Abs returns the absolute path of a stored file.
+func (s *Store) Abs(rel string) string { return filepath.Join(s.Dir, filepath.FromSlash(rel)) }
+
+// Remove deletes a stored file (ignoring missing files).
+func (s *Store) Remove(rel string) error {
+	err := os.Remove(s.Abs(rel))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	return err
+}
