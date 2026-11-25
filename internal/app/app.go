@@ -90,6 +90,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, version stri
 	registry[core.WhatsApp] = waprov.New(wa)
 
 	a.API = api.New(a.Svc, log)
+	a.API.Fetch = api.URLFetcher(attachments.NewFetcher())
 	a.Admin = admin.New(admin.Deps{Cfg: cfg, Log: log, Pool: pool, Bus: a.Bus, Svc: a.Svc, WA: wa, Version: version})
 	if err := a.Admin.EnsureSetupToken(ctx); err != nil {
 		return err
