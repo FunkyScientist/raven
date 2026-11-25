@@ -112,7 +112,7 @@ export function RoutingTab({ project }: { project: Project }) {
                 if (ids.join() !== (rules ?? []).map((x) => x.id).join()) reorder.mutate(ids);
               }}
               className={cn(
-                "group flex items-start gap-3 rounded-lg border border-border bg-surface p-3.5 transition-[opacity,border-color]",
+                "group flex items-start gap-3 surface rounded-xl p-3.5 transition-[opacity,border-color]",
                 dragging === r.id && "border-accent/40 opacity-60",
                 !r.enabled && "opacity-55",
               )}

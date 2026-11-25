@@ -56,7 +56,7 @@ function Audit() {
       ) : items.length === 0 ? (
         <EmptyState icon={ScrollText} title="Nothing here yet" />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="surface overflow-x-auto rounded-xl">
           <table className="w-full text-[13px]">
             <thead>
               <tr className="border-b border-border bg-surface text-left text-xs text-fg-subtle">

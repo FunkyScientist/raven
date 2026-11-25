@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Bell, CheckCircle2, Clock, Repeat, Search, XCircle } from "lucide-react";
+import { Bell, CheckCircle2, ChevronRight, Clock, Repeat, Search, X, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/page";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -9,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { LevelBar } from "@/components/status";
 import { projectsQuery } from "@/features/projects/queries";
 import { timeAgo } from "@/lib/format";
+import { useArrivals, useNow } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
 import { alertsQuery, type AlertFilters, type AlertSummary } from "./queries";
 
 export function AlertFiltersBar({ value, onChange, hideProject }: { value: AlertFilters; onChange: (f: AlertFilters) => void; hideProject?: boolean }) {
@@ -23,7 +26,23 @@ export function AlertFiltersBar({ value, onChange, hideProject }: { value: Alert
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <div className="relative min-w-48 flex-1">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-fg-subtle" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search subject or message" className="pl-8" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => e.key === "Escape" && q && (e.stopPropagation(), setQ(""))}
+          placeholder="Search subject or message"
+          className="pl-8 pr-8"
+        />
+        {q && (
+          <button
+            type="button"
+            onClick={() => setQ("")}
+            className="absolute right-1.5 top-1/2 grid size-6 -translate-y-1/2 animate-pop place-items-center rounded text-fg-subtle transition-colors hover:bg-surface-3 hover:text-fg"
+            aria-label="Clear search"
+          >
+            <X className="size-3.5" />
+          </button>
+        )}
       </div>
       {!hideProject && (
         <Select
@@ -57,6 +76,18 @@ export function AlertFiltersBar({ value, onChange, hideProject }: { value: Alert
           { value: "expired", label: "Expired" },
         ]}
       />
+      {(value.q || value.level || value.status || (!hideProject && value.project)) && (
+        <Button
+          variant="ghost"
+          className="animate-fade-in"
+          onClick={() => {
+            setQ("");
+            onChange(hideProject ? { project: value.project } : {});
+          }}
+        >
+          <X /> Clear
+        </Button>
+      )}
     </div>
   );
 }
@@ -65,6 +96,8 @@ export function AlertList({ filters, onOpen, selected }: { filters: AlertFilters
   const q = useInfiniteQuery(alertsQuery(filters));
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   const sentinel = useRef<HTMLDivElement>(null);
+  const fresh = useArrivals(q.data && !q.isPlaceholderData ? items.map((a) => a.id) : undefined, JSON.stringify(filters));
+  useNow();
 
   useEffect(() => {
     const el = sentinel.current;
@@ -78,9 +111,16 @@ export function AlertList({ filters, onOpen, selected }: { filters: AlertFilters
 
   if (q.isLoading)
     return (
-      <div className="space-y-2">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-14" />
+      <div className="surface overflow-hidden rounded-xl">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-0" style={{ opacity: 1 - i * 0.15 }}>
+            <Skeleton className="h-9 w-[3px]" />
+            <div className="flex-1 space-y-1.5">
+              <Skeleton className="h-3.5 w-1/3" />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+            <Skeleton className="h-3 w-12" />
+          </div>
         ))}
       </div>
     );
@@ -94,22 +134,55 @@ export function AlertList({ filters, onOpen, selected }: { filters: AlertFilters
     );
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
-      {items.map((a) => (
-        <AlertRow key={a.id} a={a} onOpen={onOpen} active={a.id === selected} showProject={!filters.project} />
-      ))}
+    <div className="surface overflow-clip rounded-xl">
+      <div className="-mb-px">
+      {items.map((a, i) => {
+        const day = dayLabel(a.createdAt);
+        const showDay = i === 0 || dayLabel(items[i - 1].createdAt) !== day;
+        return (
+          <div key={a.id}>
+            {showDay && (
+              <div className="sticky top-12 z-[1] flex items-center gap-2 border-b border-border bg-surface/90 px-4 py-1.5 text-[11px] font-medium text-fg-subtle backdrop-blur md:top-0">
+                {day}
+              </div>
+            )}
+            <AlertRow a={a} onOpen={onOpen} active={a.id === selected} showProject={!filters.project} fresh={fresh.has(a.id)} />
+          </div>
+        );
+      })}
+      </div>
       <div ref={sentinel} className="h-px" />
-      {q.isFetchingNextPage && <div className="bg-surface py-3 text-center text-xs text-fg-subtle">Loading more…</div>}
+      {q.isFetchingNextPage && (
+        <div className="flex items-center justify-center gap-2 bg-surface py-3 text-xs text-fg-subtle">
+          <span className="size-1.5 animate-pulse rounded-full bg-fg-subtle" /> Loading more…
+        </div>
+      )}
+      {!q.hasNextPage && items.length > 20 && <div className="bg-surface py-3 text-center text-xs text-fg-subtle">That's everything.</div>}
     </div>
   );
 }
 
-function AlertRow({ a, onOpen, active, showProject }: { a: AlertSummary; onOpen: (id: string) => void; active: boolean; showProject: boolean }) {
+function dayLabel(iso: string) {
+  const d = new Date(iso);
+  const today = new Date();
+  const y = new Date();
+  y.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return "Today";
+  if (d.toDateString() === y.toDateString()) return "Yesterday";
+  return d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+}
+
+function AlertRow({ a, onOpen, active, showProject, fresh }: { a: AlertSummary; onOpen: (id: string) => void; active: boolean; showProject: boolean; fresh: boolean }) {
   return (
     <button
       onClick={() => onOpen(a.id)}
-      className={`flex w-full items-center gap-3 border-b border-border px-4 py-2.5 text-left transition-colors last:border-0 ${active ? "bg-surface-2" : "bg-surface hover:bg-surface-2/50"}`}
+      className={cn(
+        "group relative flex w-full items-center gap-3 border-b border-border px-4 py-2.5 text-left transition-colors",
+        active ? "bg-surface-2" : "bg-surface hover:bg-surface-2/60",
+        fresh && "animate-row-in",
+      )}
     >
+      {active && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-accent" />}
       <LevelBar level={a.level} className="h-9" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
@@ -128,7 +201,10 @@ function AlertRow({ a, onOpen, active, showProject }: { a: AlertSummary; onOpen:
         </div>
       </div>
       <DeliverySummary a={a} />
-      <time className="w-16 shrink-0 text-right text-xs text-fg-subtle tabular">{timeAgo(a.createdAt)}</time>
+      <time className="w-16 shrink-0 text-right text-xs text-fg-subtle tabular" title={new Date(a.createdAt).toLocaleString()}>
+        {timeAgo(a.createdAt)}
+      </time>
+      <ChevronRight className="hidden size-3.5 shrink-0 text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 sm:block" />
     </button>
   );
 }

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Boxes, Plus } from "lucide-react";
+import { ArrowUpRight, Boxes, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Page, PageHeader, EmptyState } from "@/components/page";
 import { Button } from "@/components/ui/button";
@@ -12,15 +12,27 @@ import { Field, Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { projectsQuery, type Project } from "@/features/projects/queries";
 import { api, errorMessage, unwrap } from "@/lib/api/client";
+import { Monogram } from "@/components/monogram";
 import { timeAgo } from "@/lib/format";
+import { spotlight } from "@/lib/hooks";
+import { cn } from "@/lib/utils";
+
+type Search = { new?: boolean };
 
 export const Route = createFileRoute("/_app/projects/")({
+  validateSearch: (s: Record<string, unknown>): Search => ({ new: s.new === true || s.new === "true" ? true : undefined }),
   component: Projects,
 });
 
 function Projects() {
   const { data, isLoading } = useQuery(projectsQuery);
-  const [open, setOpen] = useState(false);
+  const { new: wantNew } = Route.useSearch();
+  const navigate = useNavigate({ from: "/projects/" });
+  const [open, setOpen] = useState(!!wantNew);
+  // opened from the command menu: clear the flag so a refresh doesn't reopen it
+  useEffect(() => {
+    if (wantNew) navigate({ search: {}, replace: true });
+  }, [wantNew, navigate]);
   const projects = data?.filter((p) => !p.isSystem) ?? [];
 
   return (
@@ -37,7 +49,7 @@ function Projects() {
       {isLoading ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-[132px] rounded-lg" />
+            <Skeleton key={i} className="h-[138px] rounded-xl" />
           ))}
         </div>
       ) : projects.length === 0 ? (
@@ -52,7 +64,7 @@ function Projects() {
           }
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
             <ProjectCard key={p.id} project={p} />
           ))}
@@ -84,28 +96,37 @@ function ProjectCard({ project: p }: { project: Project }) {
     <Link
       to="/projects/$slug"
       params={{ slug: p.slug }}
-      className="group flex flex-col rounded-lg border border-border bg-surface p-4 transition-[border-color,background] hover:border-border-strong hover:bg-surface-2/50"
+      onPointerMove={spotlight}
+      className={cn(
+        "surface spotlight group flex flex-col rounded-xl p-4 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[var(--shadow-pop)]",
+        !p.enabled && "opacity-70 hover:opacity-100",
+      )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate text-sm font-medium">{p.name}</h3>
-            {!p.enabled && <Badge>Paused</Badge>}
+        <div className="flex min-w-0 items-center gap-3">
+          <Monogram name={p.name} />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="truncate text-sm font-medium">{p.name}</h3>
+              {!p.enabled && <Badge>Paused</Badge>}
+            </div>
+            <p className="truncate font-mono text-xs text-fg-subtle">{p.slug}</p>
           </div>
-          <p className="mt-0.5 font-mono text-xs text-fg-subtle">{p.slug}</p>
         </div>
         <div onClick={(e) => e.preventDefault()}>
           <Switch checked={p.enabled} onCheckedChange={(v) => toggle.mutate(v)} aria-label="Enabled" />
         </div>
       </div>
-      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs">
-        <Stat label="24h" value={p.alerts24h.toLocaleString()} />
+      <div className="mt-5 grid grid-cols-3 gap-3 border-t border-border pt-3.5 text-xs">
+        <Stat label="Alerts · 24h" value={p.alerts24h.toLocaleString()} />
         <Stat label="Destinations" value={String(p.destinationCount)} />
         <Stat label="Last alert" value={timeAgo(p.lastAlertAt)} />
       </div>
+      <ArrowUpRight className="absolute right-3 bottom-3 size-3.5 -translate-x-1 translate-y-1 text-fg-subtle opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
     </Link>
   );
 }
+
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (

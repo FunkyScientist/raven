@@ -35,10 +35,16 @@ createRoot(document.getElementById("root")!).render(
         <Toaster
           theme="dark"
           position="bottom-right"
+          gap={8}
           toastOptions={{
             classNames: {
-              toast: "!bg-surface-2 !border-border-strong !text-fg !rounded-lg !font-sans !text-[13px]",
+              toast:
+                "!bg-surface-2/90 !backdrop-blur-xl !border-border-strong !text-fg !rounded-xl !font-sans !text-[13px] !shadow-[var(--shadow-pop)] !gap-2.5",
               description: "!text-fg-muted",
+              success: "[&_[data-icon]]:!text-ok",
+              error: "[&_[data-icon]]:!text-danger",
+              warning: "[&_[data-icon]]:!text-warn",
+              info: "[&_[data-icon]]:!text-info",
             },
           }}
         />

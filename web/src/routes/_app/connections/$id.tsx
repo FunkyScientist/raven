@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link2, MoreHorizontal, RefreshCw, Send, Trash2, Unlink } from "lucide-react";
+import { ChevronRight, Link2, MoreHorizontal, RefreshCw, Send, Trash2, Unlink } from "lucide-react";
 import { toast } from "sonner";
-import { Page, Section, EmptyState } from "@/components/page";
+import { Page, Section, EmptyState, useDocTitle } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Field, Input } from "@/components/ui/input";
@@ -41,6 +41,7 @@ function ConnectionPage() {
   const { data: c } = useQuery(connectionQuery(id));
   const [deleting, setDeleting] = useState(false);
   const [unlinking, setUnlinking] = useState(false);
+  useDocTitle(c?.name);
 
   const update = useMutation({
     mutationFn: (body: Parameters<typeof patch>[1]) => patch(id, body),
@@ -63,7 +64,14 @@ function ConnectionPage() {
   if (!c) {
     return (
       <Page>
-        <Skeleton className="h-10 w-72" />
+        <div className="mb-8 flex items-center gap-4">
+          <Skeleton className="size-11 rounded-lg" />
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-56" />
+            <Skeleton className="h-4 w-28" />
+          </div>
+        </div>
+        <Skeleton className="h-32 rounded-xl" />
       </Page>
     );
   }
@@ -73,15 +81,16 @@ function ConnectionPage() {
 
   return (
     <Page>
-      <div className="mb-3 text-[13px] text-fg-subtle">
-        <Link to="/connections" className="hover:text-fg">
+      <div className="mb-3 flex items-center gap-1 text-[13px] text-fg-subtle">
+        <Link to="/connections" className="transition-colors hover:text-fg">
           Connections
         </Link>
+        <ChevronRight className="size-3.5 opacity-60" />
       </div>
       <div className="mb-8 flex flex-wrap items-center gap-4">
         <KindTile kind={c.kind} className="size-11" />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[22px] font-semibold tracking-tight">{c.name}</h1>
+          <h1 className="truncate text-2xl font-semibold tracking-[-0.02em]">{c.name}</h1>
           <div className="flex items-center gap-2 text-[13px] text-fg-muted">
             {kindLabel(c.kind)}
             {c.waJid && <span className="font-mono text-xs text-fg-subtle">+{c.waJid.split(/[:@.]/)[0]}</span>}
@@ -169,15 +178,21 @@ function patch(id: string, body: Schemas["ConnectionPatch"]) {
 function StatusCard({ c }: { c: Connection }) {
   const bad = c.status === "needs_action" || c.status === "disconnected" || c.status === "degraded";
   return (
-    <div className={`rounded-lg border p-5 ${bad ? "border-danger/20 bg-danger/[0.03]" : "border-border bg-surface"}`}>
+    <div
+      className={`relative overflow-hidden rounded-xl border p-5 shadow-[var(--shadow-card)] ${bad ? "border-danger/25 bg-danger/[0.04]" : "border-border bg-surface"}`}
+    >
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute -right-16 -top-24 size-64 rounded-full blur-3xl ${bad ? "bg-danger/15" : c.status === "healthy" ? "bg-ok/10" : "bg-fg/5"}`}
+      />
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1.5">
+        <div className="relative space-y-1.5">
           <StatusBadge status={c.status} />
           <p className="text-[13px] text-fg-muted">
             {c.statusReason || (c.status === "healthy" ? "Everything looks good." : c.status === "pending_link" ? "Link a phone to start sending." : "Waiting for the first check.")}
           </p>
         </div>
-        <dl className="grid grid-cols-3 gap-6 text-xs">
+        <dl className="relative grid grid-cols-3 gap-6 text-xs">
           <Stat label="Since" value={timeAgo(c.statusChangedAt)} />
           <Stat label="Last check" value={timeAgo(c.lastCheckAt)} />
           <Stat label="Last healthy" value={timeAgo(c.lastHealthyAt)} />
@@ -191,7 +206,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-fg-subtle">{label}</dt>
-      <dd className="mt-0.5 text-[13px] text-fg">{value}</dd>
+      <dd className="mt-0.5 text-[13px] text-fg tabular">{value}</dd>
     </div>
   );
 }
@@ -223,7 +238,7 @@ function HeldSection({ c }: { c: Connection }) {
         </Button>
       }
     >
-      <div className="max-h-96 overflow-y-auto rounded-lg border border-border">
+      <div className="max-h-96 surface overflow-y-auto rounded-xl">
         {held.map((h) => (
           <div key={h.id} className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5 last:border-0">
             <LevelBar level={h.level} className="h-8" />
@@ -250,7 +265,7 @@ function DestinationsSection({ id }: { id: string }) {
       {!data?.length ? (
         <EmptyState title="Not used yet" description="Open a project and add a destination that uses this connection." className="py-8" />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border">
+        <div className="surface overflow-hidden rounded-xl">
           {data.map((d) => (
             <Link
               key={d.id}
@@ -306,7 +321,7 @@ function SettingsSection({ c, onSave, saving }: { c: Connection; onSave: (b: Pat
 
   return (
     <Section title="Settings">
-      <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="divide-y divide-border overflow-hidden surface rounded-xl">
         <Row title="Enabled" description="When off, deliveries on this connection fail instead of sending.">
           <Switch checked={c.enabled} onCheckedChange={(enabled) => onSave({ enabled })} />
         </Row>
@@ -314,7 +329,7 @@ function SettingsSection({ c, onSave, saving }: { c: Connection; onSave: (b: Pat
           <Switch checked={c.notifyOnStatus} onCheckedChange={(notifyOnStatus) => onSave({ notifyOnStatus })} />
         </Row>
       </div>
-      <form onSubmit={save} className="space-y-4 rounded-lg border border-border bg-surface p-5" key={key}>
+      <form onSubmit={save} className="space-y-4 surface rounded-xl p-5" key={key}>
         <Field label="Name">
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
         </Field>
@@ -339,9 +354,11 @@ function HistorySection({ id }: { id: string }) {
   if (!data?.length) return null;
   return (
     <Section title="Status history">
-      <ol className="relative space-y-0 rounded-lg border border-border bg-surface px-5 py-2">
-        {data.slice(0, 20).map((e, i) => (
-          <li key={i} className="flex items-start gap-3 py-2.5">
+      <ol className="surface relative space-y-0 rounded-xl px-5 py-2">
+        {data.slice(0, 20).map((e, i, all) => (
+          <li key={i} className="relative flex items-start gap-3 py-2.5">
+            {/* timeline rail */}
+            {i < all.length - 1 && i < 19 && <span aria-hidden className="absolute left-[3.5px] top-[22px] -bottom-[6px] w-px bg-border-strong" />}
             <StatusDot status={e.status} className="mt-1.5" />
             <div className="min-w-0 flex-1">
               <div className="text-[13px]">{statusLabel(e.status)}</div>

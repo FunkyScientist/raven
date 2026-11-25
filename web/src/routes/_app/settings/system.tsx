@@ -77,7 +77,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
         )
       }
     >
-      <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+      <div className="divide-y divide-border overflow-hidden surface rounded-xl">
         <Row
           title="Heartbeat URL"
           description="Raven pings this every minute. Point it at a dead-man switch (Healthchecks, Uptime Kuma push monitor…) so you hear about it if the whole server goes down."

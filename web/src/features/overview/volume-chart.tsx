@@ -64,8 +64,11 @@ export function VolumeChart({ points, unit }: { points: Point[]; unit: "hour" | 
               const segs = series.filter((s) => p[s.key] > 0);
               return (
                 <div key={p.at} className="group relative flex h-full flex-1 items-end" onMouseEnter={() => setHover(i)}>
-                  <div className={`absolute inset-x-[-1.5px] inset-y-0 rounded-sm ${hover === i ? "bg-fg/[0.04]" : ""}`} />
-                  <div className="relative flex w-full flex-col-reverse" style={{ height: total ? Math.max((total / max) * H, 3) : 0 }}>
+                  <div className={`absolute inset-x-[-1.5px] inset-y-0 rounded-sm transition-colors ${hover === i ? "bg-fg/[0.05]" : ""}`} />
+                  <div
+                    className="relative flex w-full origin-bottom animate-grow-up flex-col-reverse transition-[height,opacity] duration-500 ease-[var(--ease-out-expo)]"
+                    style={{ height: total ? Math.max((total / max) * H, 3) : 0, animationDelay: `${i * 18}ms`, opacity: hover !== null && hover !== i ? 0.55 : 1 }}
+                  >
                     {[...segs].reverse().map((s, si) => {
                       const isTop = si === segs.length - 1;
                       return (
@@ -95,7 +98,7 @@ export function VolumeChart({ points, unit }: { points: Point[]; unit: "hour" | 
           </div>
           {h && hover !== null && (
             <div
-              className="pointer-events-none absolute top-0 z-10 w-40 rounded-md border border-border-strong bg-surface-3 px-2.5 py-2 text-xs shadow-xl"
+              className="pointer-events-none absolute top-0 z-10 w-40 animate-fade-in rounded-lg border border-border-strong bg-surface-3/90 px-2.5 py-2 text-xs shadow-[var(--shadow-pop)] backdrop-blur-md transition-[left] duration-150 ease-out"
               style={{ left: `clamp(0px, calc(${((hover + 0.5) / points.length) * 100}% - 80px), calc(100% - 160px))` }}
             >
               <div className="mb-1.5 text-fg-muted">

@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { CircleAlert } from "lucide-react";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AuthLayout } from "@/features/auth/auth-layout";
 import { authStateQuery } from "@/features/auth/queries";
 import { PasskeyLoginButton, PasskeyConfirm } from "@/features/auth/passkey";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/input";
+import { Field, Input, PasswordInput } from "@/components/ui/input";
 import { api, errorMessage, unwrap } from "@/lib/api/client";
 
 type Search = { next?: string };
@@ -86,14 +87,19 @@ function Login() {
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus={!state?.passkeyLogin} autoComplete="username webauthn" />
             </Field>
             <Field label="Password" htmlFor="password">
-              <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+              <PasswordInput id="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
             </Field>
             <Button type="submit" variant={state?.passkeyLogin ? "secondary" : "primary"} size="lg" className="w-full" loading={busy}>
               Sign in
             </Button>
           </form>
         )}
-        {error && <p className="rounded-md border border-danger/20 bg-danger/10 px-3 py-2 text-[13px] text-danger">{error}</p>}
+        {error && (
+          <p role="alert" className="flex animate-slide-up items-start gap-2 rounded-md border border-danger/20 bg-danger/10 px-3 py-2 text-[13px] text-danger">
+            <CircleAlert className="mt-0.5 size-3.5 shrink-0" />
+            {error}
+          </p>
+        )}
       </div>
     </AuthLayout>
   );

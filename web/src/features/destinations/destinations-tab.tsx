@@ -73,7 +73,7 @@ export function DestinationsTab({ project }: { project: Project }) {
               No default destination yet. Alerts without explicit destinations will be rejected. Star one below.
             </p>
           )}
-          <div className="overflow-hidden rounded-lg border border-border">
+          <div className="surface overflow-hidden rounded-xl">
             {data?.map((d) => (
               <div key={d.id} className={`flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0 ${d.enabled ? "" : "opacity-55"}`}>
                 <KindTile kind={d.connectionKind} />

@@ -44,7 +44,7 @@ export function ApiKeysTab({ project }: { project: Project }) {
       {keys && keys.length === 0 ? (
         <EmptyState icon={KeyRound} title="No API keys" description="Create a key and use it as a Bearer token on POST /v1/alerts." />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border">
+        <div className="surface overflow-hidden rounded-xl">
           {[...active, ...revoked].map((k) => (
             <div key={k.id} className="flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0">
               <KeyRound className="size-4 shrink-0 text-fg-subtle" />

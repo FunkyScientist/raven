@@ -2,105 +2,236 @@ import { useEffect, useState } from "react";
 import { Command } from "cmdk";
 import { Dialog as D } from "radix-ui";
 import { useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Activity, Bell, Boxes, CornerDownLeft, LayoutGrid, Plug, ScrollText, ShieldCheck } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Activity, ArrowDown, ArrowUp, Bell, Boxes, CornerDownLeft, Keyboard, LayoutGrid, LogOut, Plug, Plus, ScrollText, Search, ShieldCheck } from "lucide-react";
 import { projectsQuery } from "@/features/projects/queries";
 import { connectionsQuery } from "@/features/connections/queries";
 import { KindIcon } from "@/features/connections/kinds";
+import { StatusDot } from "@/components/status";
+import { Kbd } from "@/components/page";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { api } from "@/lib/api/client";
+import { modKey } from "@/lib/hooks";
 
 const listeners = new Set<() => void>();
 export function openCommandMenu() {
   listeners.forEach((l) => l());
 }
+const shortcutListeners = new Set<() => void>();
+export function openShortcuts() {
+  shortcutListeners.forEach((l) => l());
+}
 
 const pages = [
-  { to: "/", label: "Overview", icon: LayoutGrid },
-  { to: "/projects", label: "Projects", icon: Boxes },
-  { to: "/connections", label: "Connections", icon: Plug },
-  { to: "/alerts", label: "Alerts", icon: Bell },
-  { to: "/settings/system", label: "System settings", icon: Activity },
+  { to: "/", label: "Overview", icon: LayoutGrid, keys: ["G", "O"] },
+  { to: "/projects", label: "Projects", icon: Boxes, keys: ["G", "P"] },
+  { to: "/connections", label: "Connections", icon: Plug, keys: ["G", "C"] },
+  { to: "/alerts", label: "Alerts", icon: Bell, keys: ["G", "A"] },
+  { to: "/settings/system", label: "System settings", icon: Activity, keys: ["G", "S"] },
   { to: "/settings/security", label: "Security", icon: ShieldCheck },
   { to: "/settings/audit", label: "Audit log", icon: ScrollText },
 ];
 
+const goKeys: Record<string, string> = { o: "/", p: "/projects", c: "/connections", a: "/alerts", s: "/settings/system" };
+
 const item =
-  "flex h-9 cursor-default select-none items-center gap-2.5 rounded-md px-2.5 text-[13px] text-fg-muted data-[selected=true]:bg-surface-3 data-[selected=true]:text-fg [&_svg]:size-4 [&_svg]:text-fg-subtle";
-const group = "px-1.5 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-fg-subtle";
+  "group flex h-9 cursor-default select-none items-center gap-2.5 rounded-md px-2.5 text-[13px] text-fg-muted transition-colors duration-75 data-[selected=true]:bg-surface-3 data-[selected=true]:text-fg [&>svg]:size-4 [&>svg]:text-fg-subtle data-[selected=true]:[&>svg]:text-fg-muted";
+const group =
+  "px-1.5 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-fg-subtle";
+
+function typing(e: KeyboardEvent) {
+  const t = e.target as HTMLElement | null;
+  return !!t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+}
 
 export function CommandMenu() {
   const [open, setOpen] = useState(false);
+  const [help, setHelp] = useState(false);
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const { data: projects } = useQuery({ ...projectsQuery, enabled: open });
   const { data: connections } = useQuery({ ...connectionsQuery, enabled: open });
 
   useEffect(() => {
     const l = () => setOpen(true);
+    const h = () => setHelp(true);
     listeners.add(l);
+    shortcutListeners.add(h);
+    let leader = 0;
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setOpen((o) => !o);
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e) || document.querySelector("[role=dialog]")) return;
+      const k = e.key.toLowerCase();
+      if (k === "?" || (e.shiftKey && k === "/")) {
+        e.preventDefault();
+        setHelp(true);
+      } else if (k === "/") {
+        e.preventDefault();
+        setOpen(true);
+      } else if (k === "g") {
+        leader = Date.now();
+      } else if (Date.now() - leader < 1200 && goKeys[k]) {
+        leader = 0;
+        e.preventDefault();
+        navigate({ to: goKeys[k] });
       }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       listeners.delete(l);
+      shortcutListeners.delete(h);
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [navigate]);
 
-  function go(to: string, params?: Record<string, string>) {
+  function go(to: string, params?: Record<string, string>, search?: Record<string, unknown>) {
     setOpen(false);
-    navigate({ to, params } as never);
+    navigate({ to, params, search } as never);
+  }
+
+  async function logout() {
+    setOpen(false);
+    await api.POST("/auth/logout");
+    qc.clear();
+    navigate({ to: "/login" });
   }
 
   return (
-    <D.Root open={open} onOpenChange={setOpen}>
-      <D.Portal>
-        <D.Overlay className="fixed inset-0 z-50 bg-black/60 data-[state=open]:animate-fade-in" />
-        <D.Content className="fixed left-1/2 top-[18vh] z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg border border-border-strong bg-surface-2 shadow-2xl shadow-black/60 data-[state=open]:animate-slide-up">
-          <D.Title className="sr-only">Command menu</D.Title>
-          <D.Description className="sr-only">Jump to a page, project or connection</D.Description>
-          <Command loop>
-            <Command.Input
-              placeholder="Jump to…"
-              className="h-12 w-full border-b border-border bg-transparent px-4 text-sm text-fg outline-none placeholder:text-fg-subtle"
-            />
-            <Command.List className="max-h-80 overflow-y-auto pb-2">
-              <Command.Empty className="py-8 text-center text-[13px] text-fg-subtle">No results</Command.Empty>
-              <Command.Group heading="Pages" className={group}>
-                {pages.map((p) => (
-                  <Command.Item key={p.to} value={p.label} onSelect={() => go(p.to)} className={item}>
-                    <p.icon /> {p.label}
+    <>
+      <D.Root open={open} onOpenChange={setOpen}>
+        <D.Portal>
+          <D.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[3px] data-[state=open]:animate-fade-in" />
+          <D.Content className="fixed left-1/2 top-[16vh] z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-xl border border-border-strong bg-surface-2/90 shadow-[var(--shadow-pop)] backdrop-blur-2xl data-[state=open]:animate-slide-up">
+            <D.Title className="sr-only">Command menu</D.Title>
+            <D.Description className="sr-only">Jump to a page, project or connection, or run an action</D.Description>
+            <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
+            <Command loop>
+              <div className="flex items-center gap-2.5 border-b border-border px-4">
+                <Search className="size-4 shrink-0 text-fg-subtle" />
+                <Command.Input placeholder="Search pages, projects, connections…" className="h-12 w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle" />
+                <Kbd>Esc</Kbd>
+              </div>
+              <Command.List className="max-h-[min(60vh,380px)] overflow-y-auto scroll-py-2 pb-2">
+                <Command.Empty className="py-10 text-center text-[13px] text-fg-subtle">Nothing matches that.</Command.Empty>
+                <Command.Group heading="Pages" className={group}>
+                  {pages.map((p) => (
+                    <Command.Item key={p.to} value={p.label} onSelect={() => go(p.to)} className={item}>
+                      <p.icon /> {p.label}
+                      {p.keys && (
+                        <span className="ml-auto flex gap-0.5">
+                          {p.keys.map((k) => (
+                            <Kbd key={k}>{k}</Kbd>
+                          ))}
+                        </span>
+                      )}
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+                <Command.Group heading="Actions" className={group}>
+                  <Command.Item value="new project create" onSelect={() => go("/projects", undefined, { new: true })} className={item}>
+                    <Plus /> New project
                   </Command.Item>
+                  <Command.Item value="add connection new" onSelect={() => go("/connections/new")} className={item}>
+                    <Plus /> Add connection
+                  </Command.Item>
+                  <Command.Item
+                    value="keyboard shortcuts help"
+                    onSelect={() => {
+                      setOpen(false);
+                      setHelp(true);
+                    }}
+                    className={item}
+                  >
+                    <Keyboard /> Keyboard shortcuts
+                    <span className="ml-auto">
+                      <Kbd>?</Kbd>
+                    </span>
+                  </Command.Item>
+                  <Command.Item value="sign out log out" onSelect={logout} className={item}>
+                    <LogOut /> Sign out
+                  </Command.Item>
+                </Command.Group>
+                {!!projects?.length && (
+                  <Command.Group heading="Projects" className={group}>
+                    {projects.map((p) => (
+                      <Command.Item key={p.id} value={`project ${p.name} ${p.slug}`} onSelect={() => go("/projects/$slug", { slug: p.slug })} className={item}>
+                        <Boxes /> {p.name}
+                        <span className="ml-auto font-mono text-[11px] text-fg-subtle">{p.slug}</span>
+                      </Command.Item>
+                    ))}
+                  </Command.Group>
+                )}
+                {!!connections?.length && (
+                  <Command.Group heading="Connections" className={group}>
+                    {connections.map((c) => (
+                      <Command.Item key={c.id} value={`connection ${c.name} ${c.kind}`} onSelect={() => go("/connections/$id", { id: c.id })} className={item}>
+                        <KindIcon kind={c.kind} /> {c.name}
+                        <StatusDot status={c.status} className="ml-auto" />
+                      </Command.Item>
+                    ))}
+                  </Command.Group>
+                )}
+              </Command.List>
+              <div className="flex items-center gap-4 border-t border-border bg-bg/30 px-4 py-2 text-[11px] text-fg-subtle">
+                <span className="flex items-center gap-1.5">
+                  <Kbd>
+                    <ArrowUp className="size-3" />
+                  </Kbd>
+                  <Kbd>
+                    <ArrowDown className="size-3" />
+                  </Kbd>
+                  to move
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Kbd>
+                    <CornerDownLeft className="size-3" />
+                  </Kbd>
+                  to open
+                </span>
+              </div>
+            </Command>
+          </D.Content>
+        </D.Portal>
+      </D.Root>
+      <ShortcutsDialog open={help} onOpenChange={setHelp} />
+    </>
+  );
+}
+
+function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const rows: [string, string[]][] = [
+    ["Search and commands", [modKey, "K"]],
+    ["Search (anywhere)", ["/"]],
+    ["Go to Overview", ["G", "O"]],
+    ["Go to Projects", ["G", "P"]],
+    ["Go to Connections", ["G", "C"]],
+    ["Go to Alerts", ["G", "A"]],
+    ["Go to System", ["G", "S"]],
+    ["Show this list", ["?"]],
+  ];
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent title="Keyboard shortcuts" description="Get around without reaching for the mouse.">
+        <div className="-mx-1 divide-y divide-border">
+          {rows.map(([label, keys]) => (
+            <div key={label} className="flex items-center justify-between px-1 py-2 text-[13px]">
+              <span className="text-fg-muted">{label}</span>
+              <span className="flex items-center gap-1">
+                {keys.map((k, i) => (
+                  <span key={k} className="flex items-center gap-1">
+                    {i > 0 && keys[0] === "G" && <span className="text-[11px] text-fg-subtle">then</span>}
+                    <Kbd className="h-5 min-w-5 text-[11px]">{k}</Kbd>
+                  </span>
                 ))}
-              </Command.Group>
-              {!!projects?.length && (
-                <Command.Group heading="Projects" className={group}>
-                  {projects.map((p) => (
-                    <Command.Item key={p.id} value={`project ${p.name} ${p.slug}`} onSelect={() => go("/projects/$slug", { slug: p.slug })} className={item}>
-                      <Boxes /> {p.name}
-                      <span className="ml-auto font-mono text-[11px] text-fg-subtle">{p.slug}</span>
-                    </Command.Item>
-                  ))}
-                </Command.Group>
-              )}
-              {!!connections?.length && (
-                <Command.Group heading="Connections" className={group}>
-                  {connections.map((c) => (
-                    <Command.Item key={c.id} value={`connection ${c.name} ${c.kind}`} onSelect={() => go("/connections/$id", { id: c.id })} className={item}>
-                      <KindIcon kind={c.kind} /> {c.name}
-                    </Command.Item>
-                  ))}
-                </Command.Group>
-              )}
-            </Command.List>
-            <div className="flex items-center justify-end gap-1.5 border-t border-border px-3 py-2 text-[11px] text-fg-subtle">
-              <CornerDownLeft className="size-3" /> to open
+              </span>
             </div>
-          </Command>
-        </D.Content>
-      </D.Portal>
-    </D.Root>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

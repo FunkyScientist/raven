@@ -11,6 +11,8 @@ import { SendTestTab } from "@/features/projects/send-test";
 import { ProjectAlertsTab } from "@/features/projects/alerts-tab";
 import { RoutingTab } from "@/features/destinations/routing-tab";
 import { cn } from "@/lib/utils";
+import { useIndicator } from "@/components/ui/tabs";
+import { Monogram } from "@/components/monogram";
 
 const tabs = [
   { id: "destinations", label: "Destinations" },
@@ -36,11 +38,17 @@ function ProjectPage() {
   const { slug } = Route.useParams();
   const { tab = "destinations" } = Route.useSearch();
   const { data: p } = useQuery(projectQuery(slug));
+  const { box, animate, register } = useIndicator(tab, [!!p]);
 
   if (!p) {
     return (
       <Page wide>
-        <Skeleton className="h-8 w-56" />
+        <Skeleton className="mb-3 h-4 w-20" />
+        <div className="mb-8 flex items-center gap-3">
+          <Skeleton className="size-10 rounded-lg" />
+          <Skeleton className="h-7 w-56" />
+        </div>
+        <Skeleton className="h-9 w-full" />
       </Page>
     );
   }
@@ -51,32 +59,41 @@ function ProjectPage() {
         crumbs={[{ label: "Projects", to: "/projects" }]}
         title={
           <span className="flex items-center gap-3">
+            <Monogram name={p.name} className="size-10 text-[13px]" />
             {p.name}
             {!p.enabled && <Badge>Paused</Badge>}
             {p.isSystem && <Badge tone="accent">System</Badge>}
           </span>
         }
         description={p.description || <span className="font-mono text-xs">{p.slug}</span>}
+        docTitle={p.name}
       />
-      <nav className="-mt-2 mb-8 flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <nav className="relative -mt-2 mb-8 flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {box && (
+          <span
+            aria-hidden
+            className={cn("absolute bottom-0 h-0.5 rounded-full bg-accent shadow-[0_0_10px_oklch(0.9_0.2_124/0.7)]", animate && "transition-[left,width] duration-300 ease-[var(--ease-out-expo)]")}
+            style={{ left: box.left + 8, width: box.width - 16 }}
+          />
+        )}
         {tabs.map((t) => (
           <Link
+            ref={register(t.id)}
             key={t.id}
             to="/projects/$slug"
             params={{ slug }}
             search={{ tab: t.id }}
             replace
             className={cn(
-              "relative -mb-px whitespace-nowrap px-3 pb-2.5 pt-1 text-[13px] transition-colors",
+              "relative whitespace-nowrap rounded-t-md px-3 pb-2.5 pt-1 text-[13px] transition-colors",
               tab === t.id ? "text-fg" : "text-fg-muted hover:text-fg",
             )}
           >
             {t.label}
-            {tab === t.id && <span className="absolute inset-x-2 bottom-0 h-px bg-accent" />}
           </Link>
         ))}
       </nav>
-      <div className="animate-fade-in" key={tab}>
+      <div className="animate-page-in" key={tab}>
         {tab === "destinations" && <DestinationsTab project={p} />}
         {tab === "routing" && <RoutingTab project={p} />}
         {tab === "alerts" && <ProjectAlertsTab project={p} />}

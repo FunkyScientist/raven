@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 export type ConnStatus = "unknown" | "pending_link" | "healthy" | "degraded" | "disconnected" | "needs_action" | "disabled";
 
 const connMeta: Record<ConnStatus, { label: string; dot: string; tone: BadgeTone; pulse?: boolean }> = {
-  healthy: { label: "Healthy", dot: "bg-ok", tone: "ok" },
+  healthy: { label: "Healthy", dot: "bg-ok shadow-[0_0_6px_oklch(0.82_0.19_135/0.7)]", tone: "ok" },
   degraded: { label: "Degraded", dot: "bg-warn", tone: "warn", pulse: true },
   disconnected: { label: "Disconnected", dot: "bg-orange", tone: "orange", pulse: true },
-  needs_action: { label: "Needs action", dot: "bg-danger", tone: "danger" },
+  needs_action: { label: "Needs action", dot: "bg-danger shadow-[0_0_6px_oklch(0.68_0.2_25/0.8)]", tone: "danger", pulse: true },
   pending_link: { label: "Not linked", dot: "bg-fg-subtle", tone: "neutral", pulse: true },
   unknown: { label: "Checking", dot: "bg-fg-subtle", tone: "neutral", pulse: true },
   disabled: { label: "Off", dot: "bg-surface-3 ring-1 ring-fg-subtle", tone: "neutral" },
@@ -18,7 +18,7 @@ export function StatusDot({ status, className }: { status: string; className?: s
   const m = connMeta[status as ConnStatus] ?? connMeta.unknown;
   return (
     <span className={cn("relative inline-flex size-2 shrink-0", className)}>
-      {m.pulse && <span className={cn("absolute inset-0 animate-ping rounded-full opacity-50", m.dot)} />}
+      {m.pulse && <span className={cn("absolute inset-0 animate-ping rounded-full opacity-40 [animation-duration:1.8s]", m.dot)} />}
       <span className={cn("relative inline-flex size-2 rounded-full", m.dot)} />
     </span>
   );

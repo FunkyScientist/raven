@@ -32,7 +32,17 @@ function Connections() {
         }
       />
       {isLoading ? (
-        <Skeleton className="h-48" />
+        <div className="surface overflow-hidden rounded-xl">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-4 border-b border-border px-4 py-3 last:border-0">
+              <Skeleton className="size-9 rounded-lg" />
+              <div className="flex-1 space-y-1.5">
+                <Skeleton className="h-3.5 w-40" />
+                <Skeleton className="h-3 w-64" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : !data?.length ? (
         <EmptyState
           icon={Plug}
@@ -47,7 +57,7 @@ function Connections() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border">
+        <div className="surface stagger overflow-hidden rounded-xl">
           {data.map((c) => (
             <ConnectionRow key={c.id} c={c} />
           ))}
@@ -70,9 +80,10 @@ function ConnectionRow({ c }: { c: Connection }) {
   });
   const bad = c.status === "needs_action" || c.status === "disconnected" || c.status === "degraded";
   return (
-    <div className="group flex items-center gap-4 border-b border-border bg-surface px-4 py-3 transition-colors last:border-0 hover:bg-surface-2/40">
+    <div className="group relative flex items-center gap-4 border-b border-border bg-surface px-4 py-3 transition-colors last:border-0 hover:bg-surface-2/50">
+      {bad && <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-r-full bg-danger shadow-[0_0_8px_oklch(0.68_0.2_25)]" />}
       <KindTile kind={c.kind} />
-      <Link to="/connections/$id" params={{ id: c.id }} className="min-w-0 flex-1">
+      <Link to="/connections/$id" params={{ id: c.id }} className="min-w-0 flex-1 after:absolute after:inset-0 after:content-['']">
         <div className="flex items-center gap-2">
           <span className="truncate text-[13px] font-medium">{c.name}</span>
           {c.heldCount > 0 && <Badge tone="orange">{plural(c.heldCount, "held alert")}</Badge>}
@@ -87,9 +98,11 @@ function ConnectionRow({ c }: { c: Connection }) {
           )}
         </div>
       </Link>
-      <StatusBadge status={c.status} />
-      <Button variant="ghost" size="icon-sm" onClick={() => check.mutate()} disabled={check.isPending || c.status === "pending_link"} aria-label="Check now">
-        <RefreshCw className={check.isPending ? "animate-spin" : ""} />
+      <span className="relative z-10">
+        <StatusBadge status={c.status} reason={c.statusReason || undefined} />
+      </span>
+      <Button variant="ghost" size="icon-sm" className="relative z-10" onClick={() => check.mutate()} disabled={check.isPending || c.status === "pending_link"} aria-label="Check now">
+        <RefreshCw className={check.isPending ? "animate-spin" : "transition-transform duration-500 group-hover:rotate-90"} />
       </Button>
     </div>
   );

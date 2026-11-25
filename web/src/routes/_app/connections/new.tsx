@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, CircleCheck, CircleX, ExternalLink } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ChevronRight, CircleCheck, CircleX, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { Page, PageHeader } from "@/components/page";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { ConfigFields } from "@/features/connections/config-form";
 import { smtpPresets, splitValues } from "@/features/connections/fields";
 import { api, errorMessage, unwrap } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
+import { spotlight } from "@/lib/hooks";
 
 type Search = { kind?: Kind };
 
@@ -41,18 +42,20 @@ function NewConnection() {
         description={kind ? undefined : "Pick a platform. You can add as many connections as you like."}
       />
       {!kind ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="stagger grid gap-3 sm:grid-cols-2">
           {kinds.map((k) => (
             <button
               key={k.kind}
+              onPointerMove={spotlight}
               onClick={() => navigate({ to: "/connections/new", search: { kind: k.kind } })}
-              className="group flex items-center gap-4 rounded-lg border border-border bg-surface p-4 text-left transition-all hover:border-accent/40 hover:bg-surface-2/50"
+              className="surface spotlight group flex items-center gap-4 rounded-xl p-4 text-left transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[var(--shadow-pop)]"
             >
-              <KindTile kind={k.kind} className="size-11 transition-colors group-hover:border-accent/30 group-hover:text-accent" />
-              <div>
+              <KindTile kind={k.kind} className="size-11 transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110" />
+              <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium">{k.label}</div>
                 <div className="text-[13px] text-fg-muted">{k.description}</div>
               </div>
+              <ChevronRight className="size-4 -translate-x-1 text-fg-subtle opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
             </button>
           ))}
         </div>
@@ -113,14 +116,14 @@ function ConnectionForm({ kind }: { kind: Kind }) {
 
       {kind === "graph" && <GraphChecklist />}
       {kind === "whatsapp" && (
-        <div className="rounded-lg border border-border bg-surface p-4 text-[13px] text-fg-muted">
+        <div className="surface rounded-xl p-4 text-[13px] text-fg-muted">
           <p>
             After saving, you'll link the number by scanning a QR code or entering a pairing code on the phone. Use a <span className="text-fg">dedicated number</span> and keep that phone online.
           </p>
         </div>
       )}
 
-      <div className="space-y-4 rounded-lg border border-border bg-surface p-5">
+      <div className="space-y-4 surface rounded-xl p-5">
         <Field label="Name" hint="Shown in the dashboard. Something like “Ops WhatsApp” or “Team Gmail”.">
           <Input value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
         </Field>
@@ -210,12 +213,12 @@ function GraphChecklist() {
     </>,
   ];
   return (
-    <div className="rounded-lg border border-border bg-surface p-5">
+    <div className="surface rounded-xl p-5">
       <div className="mb-3 text-[13px] font-medium">Azure setup</div>
       <ol className="space-y-2.5">
         {steps.map((s, i) => (
           <li key={i} className="flex gap-3 text-[13px] text-fg-muted">
-            <span className="grid size-5 shrink-0 place-items-center rounded-full border border-border-strong text-[11px] text-fg-subtle">{i + 1}</span>
+            <span className="grid size-5 shrink-0 place-items-center rounded-full border border-accent/30 bg-accent-soft text-[11px] font-medium text-accent tabular">{i + 1}</span>
             <span>{s}</span>
           </li>
         ))}

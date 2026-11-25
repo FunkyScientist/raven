@@ -54,7 +54,7 @@ export function SendTestTab({ project }: { project: Project }) {
     <div className="grid gap-8 lg:grid-cols-[1fr_minmax(0,420px)]">
       <Section title="Send a test" description="Goes through the real pipeline, marked as a test.">
         <form
-          className="space-y-4 rounded-lg border border-border bg-surface p-5"
+          className="space-y-4 surface rounded-xl p-5"
           onSubmit={(e) => {
             e.preventDefault();
             send.mutate();
@@ -141,7 +141,7 @@ export function SendTestTab({ project }: { project: Project }) {
 function LiveResult({ alertId }: { alertId: string }) {
   const { data } = useQuery({ ...alertQuery(alertId), refetchInterval: (q) => (q.state.data?.deliveries.some((d) => d.status === "pending" || d.status === "sending") ? 1500 : false) });
   return (
-    <div className="animate-slide-up overflow-hidden rounded-lg border border-border">
+    <div className="animate-slide-up surface overflow-hidden rounded-xl">
       {data?.deliveries.map((d) => (
         <div key={d.id} className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5 last:border-0">
           <KindIcon kind={d.connectionKind} className="text-fg-muted" />

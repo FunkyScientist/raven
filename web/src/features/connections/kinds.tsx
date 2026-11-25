@@ -43,9 +43,23 @@ export function KindIcon({ kind, className }: { kind: string; className?: string
   }
 }
 
+const tint: Record<string, string> = {
+  whatsapp: "text-whatsapp border-whatsapp/25 from-whatsapp/15 to-whatsapp/[0.03]",
+  discord: "text-discord border-discord/25 from-discord/15 to-discord/[0.03]",
+  graph: "text-graph border-graph/25 from-graph/15 to-graph/[0.03]",
+  smtp: "text-fg-muted border-border-strong from-surface-3 to-surface-2",
+};
+
+/** Icon in a softly tinted tile using the platform's colour. */
 export function KindTile({ kind, className }: { kind: string; className?: string }) {
   return (
-    <div className={cn("grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-surface-2 text-fg", className)}>
+    <div
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-lg border bg-gradient-to-b shadow-[inset_0_1px_0_oklch(1_0_0/0.06)]",
+        tint[kind] ?? tint.smtp,
+        className,
+      )}
+    >
       <KindIcon kind={kind} />
     </div>
   );

@@ -71,7 +71,7 @@ function DrawerBody({ id }: { id: string }) {
           )}
 
           <Block title="Deliveries">
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className="surface overflow-hidden rounded-xl">
               {a.deliveries.length === 0 && <div className="bg-surface px-4 py-3 text-[13px] text-fg-subtle">No deliveries</div>}
               {a.deliveries.map((d) => (
                 <div key={d.id} className="border-b border-border bg-surface px-4 py-3 last:border-0">
@@ -110,7 +110,7 @@ function DrawerBody({ id }: { id: string }) {
 
           {Object.keys(a.metadata).length > 0 && (
             <Block title="Metadata">
-              <dl className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface text-[13px]">
+              <dl className="divide-y divide-border overflow-hidden surface rounded-xl text-[13px]">
                 {Object.entries(a.metadata).map(([k, v]) => (
                   <div key={k} className="flex gap-4 px-4 py-2">
                     <dt className="w-32 shrink-0 truncate font-mono text-xs text-fg-subtle">{k}</dt>

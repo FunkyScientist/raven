@@ -52,7 +52,7 @@ export function PasskeysSection() {
         {keys && keys.length === 0 ? (
           <EmptyState icon={KeyRound} title="No passkeys yet" description="Add one on each device you use, so you're never locked out." className="py-10" />
         ) : (
-          <div className="overflow-hidden rounded-lg border border-border">
+          <div className="surface overflow-hidden rounded-xl">
             {keys?.map((k) => (
               <div key={k.id} className="flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0">
                 <KeyRound className="size-4 text-fg-subtle" />

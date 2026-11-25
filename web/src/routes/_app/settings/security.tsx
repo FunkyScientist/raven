@@ -46,7 +46,7 @@ function PasswordSection() {
   return (
     <Section title="Password" description="Changing it signs out every other session.">
       <form
-        className="grid max-w-xl gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2"
+        className="grid max-w-xl gap-4 surface rounded-xl p-4 sm:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();
           change.mutate();
@@ -96,7 +96,7 @@ function SessionsSection() {
         )
       }
     >
-      <div className="overflow-hidden rounded-lg border border-border">
+      <div className="surface overflow-hidden rounded-xl">
         {sessions?.map((s) => {
           const d = deviceLabel(s.userAgent);
           const Icon = d.mobile ? Smartphone : Laptop;

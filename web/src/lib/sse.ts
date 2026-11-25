@@ -1,6 +1,10 @@
 import { useEffect } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import type { Connection } from "@/features/connections/queries";
+import { createStore } from "@/lib/hooks";
+
+/** Whether the live event stream is connected. */
+export const liveStatus = createStore<"connecting" | "live" | "offline">("connecting");
 
 type Listener = (type: string, data: unknown) => void;
 const listeners = new Set<Listener>();
@@ -56,6 +60,7 @@ export function useEventStream(qc: QueryClient) {
 
     const connect = () => {
       es = new EventSource("/admin/api/events");
+      es.onopen = () => liveStatus.set("live");
       TYPES.forEach((t) =>
         es!.addEventListener(t, (e) => {
           try {
@@ -66,6 +71,7 @@ export function useEventStream(qc: QueryClient) {
         }),
       );
       es.onerror = () => {
+        liveStatus.set("offline");
         es?.close();
         retry = setTimeout(connect, 3000);
       };
