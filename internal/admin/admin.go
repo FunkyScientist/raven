@@ -262,3 +262,13 @@ func secured(op huma.Operation) huma.Operation {
 	op.Security = []map[string][]string{{"session": {}}}
 	return op
 }
+
+// SignedIn reports whether r carries a full admin session (for handlers outside /admin/api).
+func (s *Server) SignedIn(r *http.Request) bool {
+	signed := false
+	s.loadSession(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		sess := sessionFrom(r.Context())
+		signed = sess != nil && sess.Stage == "full"
+	})).ServeHTTP(nil, r)
+	return signed
+}
