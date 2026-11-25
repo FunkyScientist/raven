@@ -289,9 +289,9 @@ func (s *Server) registerDestinations(api huma.API) {
 
 	saveRule := func(ctx context.Context, tx pgx.Tx, p gen.Project, id uuid.UUID, b RuleInput, create bool) error {
 		q := s.q.WithTx(tx)
-		levels := make([]gen.AlertLevel, len(b.MatchLevels))
-		for i, l := range b.MatchLevels {
-			levels[i] = gen.AlertLevel(l)
+		levels := b.MatchLevels
+		if levels == nil {
+			levels = []string{}
 		}
 		if create {
 			rules, err := q.ListRules(ctx, p.ID)

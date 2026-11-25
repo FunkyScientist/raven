@@ -91,7 +91,7 @@ type CreateRuleParams struct {
 	ProjectID   uuid.UUID
 	Name        string
 	Priority    int32
-	MatchLevels []AlertLevel
+	MatchLevels []string
 	MatchTags   []string
 	Stop        bool
 	Enabled     bool
@@ -331,7 +331,7 @@ type ListRulesRow struct {
 	ProjectID      uuid.UUID
 	Name           string
 	Priority       int32
-	MatchLevels    []AlertLevel
+	MatchLevels    []string
 	MatchTags      []string
 	Stop           bool
 	Enabled        bool
@@ -438,7 +438,7 @@ type UpdateRuleParams struct {
 	ProjectID   uuid.UUID
 	Name        string
 	Priority    int32
-	MatchLevels []AlertLevel
+	MatchLevels []string
 	MatchTags   []string
 	Stop        bool
 	Enabled     bool

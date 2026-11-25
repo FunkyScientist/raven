@@ -402,7 +402,7 @@ type RoutingRule struct {
 	ProjectID   uuid.UUID
 	Name        string
 	Priority    int32
-	MatchLevels []AlertLevel
+	MatchLevels []string
 	MatchTags   []string
 	Stop        bool
 	Enabled     bool
