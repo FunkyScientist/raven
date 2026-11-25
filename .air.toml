@@ -1,0 +1,14 @@
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  cmd = "go build -o ./tmp/raven.exe ./cmd/raven"
+  entrypoint = ["./tmp/raven.exe", "serve"]
+  include_ext = ["go", "sql"]
+  exclude_dir = ["web", "tmp", "bin", "data", "internal/web/dist"]
+  delay = 300
+  kill_delay = "2s"
+  send_interrupt = true
+
+[log]
+  main_only = true

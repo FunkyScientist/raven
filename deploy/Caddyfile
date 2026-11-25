@@ -1,0 +1,12 @@
+{$RAVEN_API_HOST} {
+	encode zstd gzip
+	reverse_proxy raven:8080
+}
+
+{$RAVEN_DASHBOARD_HOST} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	reverse_proxy raven:8081 {
+		flush_interval -1
+	}
+}
