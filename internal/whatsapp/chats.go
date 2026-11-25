@@ -18,7 +18,8 @@ type chatCache struct {
 	targets []providers.Target
 }
 
-// Chats lists groups and contacts, cached for 5 minutes.
+// Chats lists the groups the account has joined, cached for 5 minutes.
+// Contacts are deliberately left out: the phone's address book stays private.
 func (m *Manager) Chats(ctx context.Context, id uuid.UUID, refresh bool) ([]providers.Target, error) {
 	m.mu.Lock()
 	if c, ok := m.chats[id]; ok && !refresh && time.Since(c.at) < 5*time.Minute {
@@ -45,32 +46,6 @@ func (m *Manager) Chats(ctx context.Context, id uuid.UUID, refresh bool) ([]prov
 		})
 	}
 	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
-
-	contacts, err := cli.Store.Contacts.GetAllContacts(gctx)
-	if err == nil {
-		var cs []providers.Target
-		for jid, c := range contacts {
-			if jid.Server != "s.whatsapp.net" {
-				continue
-			}
-			name := c.FullName
-			if name == "" {
-				name = c.FirstName
-			}
-			if name == "" {
-				name = c.PushName
-			}
-			if name == "" {
-				name = c.BusinessName
-			}
-			if name == "" {
-				continue
-			}
-			cs = append(cs, providers.Target{ID: jid.String(), Name: name, Kind: "contact", Subtitle: "+" + jid.User})
-		}
-		sort.Slice(cs, func(i, j int) bool { return strings.ToLower(cs[i].Name) < strings.ToLower(cs[j].Name) })
-		out = append(out, cs...)
-	}
 
 	m.mu.Lock()
 	m.chats[id] = chatCache{at: time.Now(), targets: out}

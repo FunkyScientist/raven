@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Plus, RefreshCw, Search, Users, User, X } from "lucide-react";
+import { ArrowLeft, Check, Phone, Plus, RefreshCw, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Segmented } from "@/components/ui/tabs";
 import { StatusDot } from "@/components/status";
 import { KindTile, kindLabel } from "@/features/connections/kinds";
 import { connectionsQuery, targetsQuery, type Connection } from "@/features/connections/queries";
@@ -125,8 +126,14 @@ function TargetForm({
   const [to, setTo] = useState(((t.to as string[]) ?? []).join(", "));
   const [cc, setCc] = useState(((t.cc as string[]) ?? []).join(", "));
   const [roleId, setRoleId] = useState((t.mention_role_id as string) ?? "");
-  const [picked, setPicked] = useState<Target[]>(editing && t.jid ? [{ id: t.jid as string, name: (t.display as string) ?? "", kind: "" }] : []);
-  const [manualJid, setManualJid] = useState("");
+  const editJid = (t.jid as string) ?? "";
+  const editIsGroup = editJid.endsWith("@g.us");
+  const [waMode, setWaMode] = useState<WaMode>(editJid && !editIsGroup ? "phone" : "group");
+  const [group, setGroup] = useState<Target | null>(editIsGroup ? { id: editJid, name: (t.display as string) ?? "", kind: "group" } : null);
+  const [phone, setPhone] = useState(editJid && !editIsGroup ? editJid.split("@")[0] : "");
+  const [nameTouched, setNameTouched] = useState(!!editing);
+  const phoneDigits = phone.replace(/\D/g, "");
+  const phoneError = phoneProblem(phone);
 
   const split = (s: string) =>
     s
@@ -137,31 +144,17 @@ function TargetForm({
   const save = useMutation({
     mutationFn: async () => {
       const base = { isDefault, minLevel: minLevel as "info" };
-      if (conn.kind === "whatsapp") {
-        const targets = [...picked];
-        if (manualJid.trim()) targets.push({ id: normalizeJid(manualJid.trim()), name: manualJid.trim(), kind: "contact" });
-        if (!targets.length) throw new Error("Pick at least one chat");
-        if (editing) {
-          const tg = targets[0];
-          return unwrap(
-            api.PATCH("/projects/{project}/destinations/{destId}", {
-              params: { path: { project: project.slug, destId: editing.id } },
-              body: { ...base, name: name || tg.name, target: { jid: tg.id, display: tg.name } },
-            }),
-          );
-        }
-        for (const tg of targets) {
-          await unwrap(
-            api.POST("/projects/{project}/destinations", {
-              params: { path: { project: project.slug } },
-              body: { ...base, connectionId: conn.id, name: tg.name || tg.id, target: { jid: tg.id, display: tg.name } },
-            }),
-          );
-        }
-        return;
-      }
       let target: Record<string, unknown> = {};
-      if (conn.kind === "smtp" || conn.kind === "graph") {
+      if (conn.kind === "whatsapp") {
+        if (waMode === "group") {
+          if (!group) throw new Error("Pick a group");
+          target = { jid: group.id, display: group.name };
+        } else {
+          if (phoneError || !phoneDigits) throw new Error(phoneError ?? "Enter a phone number");
+          target = { jid: `${phoneDigits}@s.whatsapp.net`, display: `+${phoneDigits}` };
+        }
+        if (!name.trim()) throw new Error("Give this destination a name");
+      } else if (conn.kind === "smtp" || conn.kind === "graph") {
         const toList = split(to);
         if (!toList.length) throw new Error("Add at least one recipient");
         target = { to: toList, cc: split(cc) };
@@ -210,44 +203,87 @@ function TargetForm({
         )}
       </div>
 
-      {conn.kind === "whatsapp" ? (
-        <>
-          <ChatPicker conn={conn} picked={picked} onChange={setPicked} single={!!editing} />
-          {!editing && (
-            <Field label="Or enter a phone number" hint="International format, digits only. e.g. 923001234567">
-              <Input value={manualJid} onChange={(e) => setManualJid(e.target.value)} placeholder="923001234567" className="font-mono" />
-            </Field>
+      {conn.kind === "whatsapp" && (
+        <div className="space-y-3">
+          <Segmented<WaMode>
+            value={waMode}
+            onChange={setWaMode}
+            options={[
+              {
+                value: "group",
+                label: (
+                  <span className="flex items-center gap-1.5">
+                    <Users className="size-3.5" /> Group
+                  </span>
+                ),
+              },
+              {
+                value: "phone",
+                label: (
+                  <span className="flex items-center gap-1.5">
+                    <Phone className="size-3.5" /> Phone number
+                  </span>
+                ),
+              },
+            ]}
+          />
+          {waMode === "group" ? (
+            <GroupPicker
+              conn={conn}
+              picked={group}
+              onPick={(g) => {
+                setGroup(g);
+                if (!nameTouched) setName(g.name);
+              }}
+              onUsePhone={() => setWaMode("phone")}
+            />
+          ) : (
+            <PhoneInput value={phone} onChange={setPhone} error={phoneError} />
           )}
-          {editing && (
-            <Field label="Name">
-              <Input value={name} onChange={(e) => setName(e.target.value)} />
-            </Field>
-          )}
-        </>
-      ) : (
-        <>
+        </div>
+      )}
+
+      <div className="space-y-1.5">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Name">
-            <Input value={name} onChange={(e) => setName(e.target.value)} required placeholder={conn.kind === "discord" ? "#alerts" : "On-call team"} autoFocus />
+            <Input
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setNameTouched(true);
+              }}
+              required
+              placeholder={conn.kind === "discord" ? "#alerts" : conn.kind === "whatsapp" ? "Ops team" : "On-call team"}
+              autoFocus={conn.kind !== "whatsapp"}
+            />
           </Field>
-          {(conn.kind === "smtp" || conn.kind === "graph") && (
-            <>
-              <Field label="To" hint="Separate addresses with commas.">
-                <Input value={to} onChange={(e) => setTo(e.target.value)} placeholder="oncall@example.com, boss@example.com" />
-              </Field>
-              <Field label="Cc">
-                <Input value={cc} onChange={(e) => setCc(e.target.value)} placeholder="Optional" />
-              </Field>
-            </>
-          )}
-          {conn.kind === "discord" && (
-            <Field label="Mention a role" hint="Optional role ID to ping. Raven never pings @everyone.">
-              <Input value={roleId} onChange={(e) => setRoleId(e.target.value.replace(/\D/g, ""))} placeholder="123456789012345678" className="font-mono" />
-            </Field>
-          )}
-          <Field label="Slug" hint="Used to target this destination from the API. Defaults to the name.">
-            <Input value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} placeholder="auto" className="font-mono" pattern="[a-z0-9][a-z0-9-]*" />
+          <Field label="Slug">
+            <Input
+              value={slug}
+              onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
+              placeholder={slugify(name) || "auto"}
+              className="font-mono"
+              pattern="[a-z0-9][a-z0-9-]*"
+            />
+          </Field>
+        </div>
+        <p className="text-xs text-fg-subtle">The slug picks this destination from the API. Leave it empty to use the name.</p>
+      </div>
+
+      {(conn.kind === "smtp" || conn.kind === "graph") && (
+        <>
+          <Field label="To" hint="Separate addresses with commas.">
+            <Input value={to} onChange={(e) => setTo(e.target.value)} placeholder="oncall@example.com, boss@example.com" />
+          </Field>
+          <Field label="Cc">
+            <Input value={cc} onChange={(e) => setCc(e.target.value)} placeholder="Optional" />
           </Field>
         </>
+      )}
+      {conn.kind === "discord" && (
+        <Field label="Mention a role" hint="Optional role ID to ping. Raven never pings @everyone.">
+          <Input value={roleId} onChange={(e) => setRoleId(e.target.value.replace(/\D/g, ""))} placeholder="123456789012345678" className="font-mono" />
+        </Field>
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -262,95 +298,202 @@ function TargetForm({
 
       <DialogFooter>
         <Button type="submit" variant="primary" loading={save.isPending}>
-          {editing ? "Save" : conn.kind === "whatsapp" && picked.length > 1 ? `Add ${picked.length} destinations` : "Add destination"}
+          {editing ? "Save" : "Add destination"}
         </Button>
       </DialogFooter>
     </form>
   );
 }
 
-function normalizeJid(s: string) {
-  if (s.includes("@")) return s;
-  return s.replace(/\D/g, "") + "@s.whatsapp.net";
+type WaMode = "group" | "phone";
+
+function slugify(s: string) {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
 }
 
-function ChatPicker({ conn, picked, onChange, single }: { conn: Connection; picked: Target[]; onChange: (t: Target[]) => void; single?: boolean }) {
+function phoneProblem(raw: string): string | undefined {
+  const d = raw.replace(/\D/g, "");
+  if (!d) return undefined;
+  if (/[^\d\s()+.-]/.test(raw)) return "Only digits, spaces, dashes and + are allowed.";
+  if (d.startsWith("0")) return "Start with the country code instead of 0, e.g. 0300 1234567 becomes 92 300 1234567.";
+  if (d.length < 8) return "Too short. Include the country code.";
+  if (d.length > 15) return "Too long. Phone numbers have at most 15 digits.";
+  return undefined;
+}
+
+const phoneExamples = [
+  { country: "Pakistan", local: "0300 1234567", intl: "92 300 1234567" },
+  { country: "United States", local: "(415) 555-0123", intl: "1 415 555 0123" },
+];
+
+function PhoneInput({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
+  return (
+    <div className="space-y-2.5">
+      <Field label="Phone number" error={error}>
+        <div
+          className={cn(
+            "flex h-9 items-center rounded-md border bg-surface pl-3 transition-colors focus-within:ring-2",
+            error ? "border-danger/60 focus-within:ring-danger/20" : "border-border focus-within:border-accent/60 focus-within:ring-accent/20",
+          )}
+        >
+          <span className="font-mono text-[13px] text-fg-subtle">+</span>
+          <input
+            value={value.replace(/^\s*\+/, "")}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="92 300 1234567"
+            inputMode="tel"
+            autoComplete="off"
+            autoFocus
+            aria-invalid={!!error}
+            className="h-full min-w-0 flex-1 bg-transparent px-1.5 font-mono text-[13px] outline-none placeholder:text-fg-subtle/60"
+          />
+        </div>
+      </Field>
+      <div className="rounded-md border border-border bg-bg/40 px-3 py-2.5">
+        <p className="mb-2 text-xs text-fg-muted">Country code first, then the number without its leading 0.</p>
+        <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1.5 text-xs">
+          {phoneExamples.map((ex) => (
+            <div key={ex.country} className="contents">
+              <span className="text-fg-subtle">{ex.country}</span>
+              <span className="flex flex-wrap items-center gap-x-1.5 font-mono">
+                <span className="text-fg-subtle line-through decoration-fg-subtle/60">{ex.local}</span>
+                <span className="text-fg-subtle">→</span>
+                <span className="text-fg">+{ex.intl}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GroupPicker({
+  conn,
+  picked,
+  onPick,
+  onUsePhone,
+}: {
+  conn: Connection;
+  picked: Target | null;
+  onPick: (t: Target) => void;
+  onUsePhone: () => void;
+}) {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
-  const { data, isLoading, error, isFetching } = useQuery({ ...targetsQuery(conn.id), retry: false });
-  const filtered = useMemo(() => {
-    const s = q.toLowerCase();
-    return (data ?? []).filter((t) => !s || t.name.toLowerCase().includes(s) || t.id.includes(s)).slice(0, 200);
+  const [refreshing, setRefreshing] = useState(false);
+  const connected = conn.status === "healthy" || conn.status === "degraded";
+  const { data, isLoading, error } = useQuery({ ...targetsQuery(conn.id), retry: false, enabled: connected });
+  const groups = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return (data ?? []).filter((t) => t.kind === "group" && (!s || t.name.toLowerCase().includes(s)));
   }, [data, q]);
-  const isPicked = (t: Target) => picked.some((p) => p.id === t.id);
-  const toggle = (t: Target) => {
-    if (single) return onChange([t]);
-    onChange(isPicked(t) ? picked.filter((p) => p.id !== t.id) : [...picked, t]);
-  };
 
-  if (conn.status !== "healthy" && conn.status !== "degraded") {
-    return <p className="rounded-md border border-border bg-bg/40 p-3 text-[13px] text-fg-muted">This WhatsApp connection isn't connected right now, so chats can't be listed. You can still enter a number below.</p>;
+  if (!connected) {
+    return (
+      <div className="rounded-md border border-border bg-bg/40 p-4 text-center text-[13px] text-fg-muted">
+        This WhatsApp connection isn't connected, so its groups can't be listed.
+        <button type="button" onClick={onUsePhone} className="mx-auto mt-1 block text-accent hover:underline">
+          Use a phone number instead
+        </button>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-2">
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-fg-subtle" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search groups and contacts" className="pl-8" />
-        </div>
+    <div className="overflow-hidden rounded-md border border-border bg-bg/40">
+      <div className="flex items-center gap-1 border-b border-border pr-1">
+        <Search className="ml-3 size-3.5 shrink-0 text-fg-subtle" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search groups"
+          aria-label="Search groups"
+          autoFocus
+          className="h-9 min-w-0 flex-1 bg-transparent px-2 text-[13px] outline-none placeholder:text-fg-subtle"
+        />
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          aria-label="Refresh"
+          aria-label="Refresh groups"
+          title="Refresh groups"
+          className="size-7"
           onClick={async () => {
-            const fresh = await unwrap(api.GET("/connections/{id}/targets", { params: { path: { id: conn.id }, query: { refresh: true } } }));
-            qc.setQueryData(targetsQuery(conn.id).queryKey, fresh);
+            setRefreshing(true);
+            try {
+              const fresh = await unwrap(api.GET("/connections/{id}/targets", { params: { path: { id: conn.id }, query: { refresh: true } } }));
+              qc.setQueryData(targetsQuery(conn.id).queryKey, fresh);
+            } catch (e) {
+              toast.error(errorMessage(e));
+            } finally {
+              setRefreshing(false);
+            }
           }}
         >
-          <RefreshCw className={isFetching ? "animate-spin" : ""} />
+          <RefreshCw className={cn("size-3.5", refreshing && "animate-spin")} />
         </Button>
       </div>
-      {picked.length > 0 && !single && (
-        <div className="flex flex-wrap gap-1.5">
-          {picked.map((p) => (
-            <span key={p.id} className="inline-flex items-center gap-1 rounded-md border border-accent/25 bg-accent-soft py-0.5 pl-2 pr-1 text-xs text-accent">
-              {p.name || p.id}
-              <button type="button" onClick={() => toggle(p)} className="rounded p-0.5 hover:bg-accent/15">
-                <X className="size-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="h-60 overflow-y-auto rounded-md border border-border bg-bg/40">
+      <div role="listbox" aria-label="Groups" className="h-56 overflow-y-auto p-1">
         {isLoading ? (
-          <div className="grid h-full place-items-center text-[13px] text-fg-subtle">Loading chats…</div>
+          <div className="space-y-1">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center gap-3 px-2 py-1.5">
+                <div className="size-8 animate-pulse rounded-full bg-surface-3" />
+                <div className="space-y-1.5">
+                  <div className="h-2.5 w-36 animate-pulse rounded bg-surface-3" />
+                  <div className="h-2 w-16 animate-pulse rounded bg-surface-2" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : error ? (
           <div className="grid h-full place-items-center px-4 text-center text-[13px] text-danger">{errorMessage(error)}</div>
-        ) : !filtered.length ? (
-          <div className="grid h-full place-items-center text-[13px] text-fg-subtle">No chats found</div>
+        ) : !groups.length ? (
+          <div className="grid h-full place-items-center px-6 text-center text-[13px] text-fg-subtle">
+            {q ? "No groups match your search." : "This number isn't in any groups yet. Add it to a group on the phone, then refresh."}
+          </div>
         ) : (
-          filtered.map((t) => (
-            <button
-              type="button"
-              key={t.id}
-              onClick={() => toggle(t)}
-              className={cn("flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-surface-2", isPicked(t) && "bg-accent-soft")}
-            >
-              <div className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-3 text-fg-muted">
-                {t.kind === "group" ? <Users className="size-3.5" /> : <User className="size-3.5" />}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-[13px]">{t.name || t.id}</div>
-                {t.subtitle && <div className="truncate text-xs text-fg-subtle">{t.subtitle}</div>}
-              </div>
-              {isPicked(t) && <Check className="size-4 text-accent" />}
-            </button>
-          ))
+          groups.map((g) => {
+            const on = picked?.id === g.id;
+            return (
+              <button
+                type="button"
+                role="option"
+                aria-selected={on}
+                key={g.id}
+                onClick={() => onPick(g)}
+                className={cn("flex w-full items-center gap-3 rounded-[5px] px-2 py-1.5 text-left transition-colors", on ? "bg-accent-soft" : "hover:bg-surface-2")}
+              >
+                <div
+                  className={cn(
+                    "grid size-8 shrink-0 place-items-center rounded-full text-[11px] font-semibold transition-colors",
+                    on ? "bg-accent text-bg" : "bg-surface-3 text-fg-muted",
+                  )}
+                >
+                  {on ? <Check className="size-4" /> : initials(g.name)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className={cn("truncate text-[13px]", on && "font-medium")}>{g.name || "Unnamed group"}</div>
+                  {g.subtitle && <div className="truncate text-xs text-fg-subtle">{g.subtitle}</div>}
+                </div>
+              </button>
+            );
+          })
         )}
       </div>
     </div>
   );
+}
+
+function initials(name: string) {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter((p) => /[\p{L}\p{N}]/u.test(p));
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "#";
 }

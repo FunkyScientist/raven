@@ -44,6 +44,18 @@ func (*Provider) Kind() core.Kind { return core.WhatsApp }
 
 func (*Provider) ValidateConfig(_, _ json.RawMessage) error { return nil }
 
+func validPhone(s string) bool {
+	if len(s) < 8 || len(s) > 15 || s[0] == '0' {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
 func parseTarget(raw json.RawMessage) (types.JID, Target, error) {
 	var t Target
 	if err := json.Unmarshal(raw, &t); err != nil {
@@ -54,7 +66,11 @@ func parseTarget(raw json.RawMessage) (types.JID, Target, error) {
 		return jid, t, errors.New("pick a chat or enter a phone number")
 	}
 	switch jid.Server {
-	case types.GroupServer, types.DefaultUserServer, types.HiddenUserServer:
+	case types.DefaultUserServer:
+		if !validPhone(jid.User) {
+			return jid, t, errors.New("enter the number in international format: country code then number, 8 to 15 digits")
+		}
+	case types.GroupServer, types.HiddenUserServer:
 	default:
 		return jid, t, fmt.Errorf("unsupported chat type %q", jid.Server)
 	}
