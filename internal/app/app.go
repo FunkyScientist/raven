@@ -25,6 +25,8 @@ import (
 	"github.com/FunkyScientist/raven/internal/pipeline"
 	"github.com/FunkyScientist/raven/internal/providers"
 	"github.com/FunkyScientist/raven/internal/providers/discord"
+	"github.com/FunkyScientist/raven/internal/providers/graph"
+	"github.com/FunkyScientist/raven/internal/providers/smtp"
 	"github.com/FunkyScientist/raven/internal/queue"
 	"github.com/FunkyScientist/raven/internal/web"
 )
@@ -68,6 +70,8 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, version stri
 	}
 	registry := providers.Registry{
 		core.Discord: discord.New(),
+		core.SMTP:    smtp.New(),
+		core.Graph:   graph.New(),
 	}
 
 	a := &App{Cfg: cfg, Log: log, Pool: pool, Bus: events.New()}
