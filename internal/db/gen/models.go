@@ -453,4 +453,5 @@ type WebauthnCredential struct {
 	Name            string
 	CreatedAt       time.Time
 	LastUsedAt      *time.Time
+	Data            json.RawMessage
 }

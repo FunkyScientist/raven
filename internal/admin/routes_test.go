@@ -73,3 +73,27 @@ func TestSlugify(t *testing.T) {
 		}
 	}
 }
+
+// Every {param} in a path must be declared, or Huma silently leaves it zero.
+func TestPathParamsDeclared(t *testing.T) {
+	re := regexp.MustCompile(`\{(\w+)\}`)
+	for path, item := range OpenAPI().Paths {
+		ops := map[string]*huma.Operation{"GET": item.Get, "POST": item.Post, "PUT": item.Put, "PATCH": item.Patch, "DELETE": item.Delete}
+		for method, op := range ops {
+			if op == nil {
+				continue
+			}
+			declared := map[string]bool{}
+			for _, p := range op.Parameters {
+				if p.In == "path" {
+					declared[p.Name] = true
+				}
+			}
+			for _, m := range re.FindAllStringSubmatch(path, -1) {
+				if !declared[m[1]] {
+					t.Errorf("%s %s: path param %q not declared (embedded unexported struct?)", method, path, m[1])
+				}
+			}
+		}
+	}
+}
