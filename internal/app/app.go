@@ -149,7 +149,7 @@ func (a *App) health(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) apiRouter() http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.RequestID, httpx.RealIP(a.Cfg.TrustedProxies), httpx.Logger(a.Log, "api"), countRequests("api"), middleware.Recoverer)
+	r.Use(middleware.RequestID, httpx.RealIP(a.Cfg.TrustedProxies), httpx.Logger(a.Log, "api"), countRequests("api"), middleware.Recoverer, httpx.HSTS)
 	r.Get("/healthz", a.health)
 	a.API.Mount(r)
 	d := docs.Handler(a.Cfg.APIURL.String(), a.Admin.Version, a.Svc.AccentColor)
