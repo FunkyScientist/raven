@@ -1051,6 +1051,26 @@
         ],
         "type": "object"
       },
+      "LinkInBody": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "qr",
+              "pair_code"
+            ],
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "type": "object"
+      },
       "LinkedDest": {
         "additionalProperties": false,
         "properties": {
@@ -2775,6 +2795,93 @@
               }
             },
             "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{id}/whatsapp/link": {
+      "post": {
+        "operationId": "whatsapp-link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Start linking; progress arrives over /events",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/connections/{id}/whatsapp/unlink": {
+      "post": {
+        "operationId": "whatsapp-unlink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "default": {
             "content": {

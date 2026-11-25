@@ -27,8 +27,10 @@ import (
 	"github.com/FunkyScientist/raven/internal/providers/discord"
 	"github.com/FunkyScientist/raven/internal/providers/graph"
 	"github.com/FunkyScientist/raven/internal/providers/smtp"
+	waprov "github.com/FunkyScientist/raven/internal/providers/whatsapp"
 	"github.com/FunkyScientist/raven/internal/queue"
 	"github.com/FunkyScientist/raven/internal/web"
+	"github.com/FunkyScientist/raven/internal/whatsapp"
 )
 
 type App struct {
@@ -80,8 +82,15 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, version stri
 		MaxAlertBytes:      int64(cfg.MaxAlertMB) << 20,
 		MaxFiles:           10,
 	})
+	wa, err := whatsapp.New(ctx, cfg.DatabaseURL, a.Svc, a.Bus, log)
+	if err != nil {
+		return err
+	}
+	defer wa.Close()
+	registry[core.WhatsApp] = waprov.New(wa)
+
 	a.API = api.New(a.Svc, log)
-	a.Admin = admin.New(admin.Deps{Cfg: cfg, Log: log, Pool: pool, Bus: a.Bus, Svc: a.Svc, Version: version})
+	a.Admin = admin.New(admin.Deps{Cfg: cfg, Log: log, Pool: pool, Bus: a.Bus, Svc: a.Svc, WA: wa, Version: version})
 	if err := a.Admin.EnsureSetupToken(ctx); err != nil {
 		return err
 	}
@@ -93,6 +102,9 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, version stri
 	a.Svc.River = a.Queue
 	if err := a.Queue.Start(ctx); err != nil {
 		return err
+	}
+	if err := wa.StartAll(ctx); err != nil {
+		log.Warn("whatsapp start", "err", err)
 	}
 
 	apiSrv := &http.Server{Addr: cfg.APIAddr, Handler: a.apiRouter(), ReadHeaderTimeout: 10 * time.Second}

@@ -283,6 +283,9 @@ func (s *Server) registerConnections(api huma.API) {
 
 			switch {
 			case b.Enabled != nil && !*b.Enabled:
+				if c.Kind == gen.ConnectionKindWhatsapp && s.WA != nil {
+					s.WA.Stop(c.ID)
+				}
 				nc, _ = s.Svc.SetStatus(ctx, c.ID, health.Disabled, "turned off", 0)
 			case (b.Enabled != nil && *b.Enabled && !c.Enabled) || secretChanged || b.Config != nil:
 				if c.Kind == gen.ConnectionKindWhatsapp {
@@ -446,7 +449,53 @@ func (s *Server) registerConnections(api huma.API) {
 		})
 }
 
-// WhatsApp hooks; implemented once the WhatsApp manager exists.
+func (s *Server) registerWhatsApp(api huma.API) {
+	tags := []string{"connections"}
+	type linkIn struct {
+		ConnRef
+		Body struct {
+			Method string `json:"method" enum:"qr,pair_code"`
+			Phone  string `json:"phone,omitempty" maxLength:"32"`
+		}
+	}
+	huma.Register(api, secured(huma.Operation{OperationID: "whatsapp-link", Method: "POST", Path: "/connections/{id}/whatsapp/link", Tags: tags,
+		Summary: "Start linking; progress arrives over /events"}),
+		func(ctx context.Context, in *linkIn) (*Empty, error) {
+			c, err := s.connection(ctx, in.ID)
+			if err != nil {
+				return nil, err
+			}
+			if c.Kind != gen.ConnectionKindWhatsapp || s.WA == nil {
+				return nil, huma.Error422UnprocessableEntity("Not a WhatsApp connection")
+			}
+			if !c.Enabled {
+				return nil, huma.Error422UnprocessableEntity("Turn the connection on first")
+			}
+			if err := s.WA.Link(context.WithoutCancel(ctx), c.ID, in.Body.Method, in.Body.Phone); err != nil {
+				return nil, huma.Error422UnprocessableEntity(err.Error())
+			}
+			s.audit(ctx, "whatsapp.link_start", "connection", c.ID.String(), map[string]any{"method": in.Body.Method})
+			return &Empty{}, nil
+		})
+
+	huma.Register(api, secured(huma.Operation{OperationID: "whatsapp-unlink", Method: "POST", Path: "/connections/{id}/whatsapp/unlink", Tags: tags}),
+		func(ctx context.Context, in *ConnRef) (*Empty, error) {
+			c, err := s.connection(ctx, in.ID)
+			if err != nil {
+				return nil, err
+			}
+			if c.Kind != gen.ConnectionKindWhatsapp || s.WA == nil {
+				return nil, huma.Error422UnprocessableEntity("Not a WhatsApp connection")
+			}
+			if err := s.WA.Unlink(ctx, c.ID); err != nil {
+				return nil, err
+			}
+			s.audit(ctx, "whatsapp.unlink", "connection", c.ID.String(), nil)
+			return &Empty{}, nil
+		})
+}
+
+// WhatsApp hooks.
 func (s *Server) onWhatsAppEnabled(ctx context.Context, c gen.Connection) {
 	if s.WA != nil {
 		s.WA.Start(ctx, c.ID)

@@ -45,7 +45,7 @@ func Open(ctx context.Context, url string) (*pgxpool.Pool, error) {
 
 // Migrate applies raven and river migrations.
 func Migrate(ctx context.Context, pool *pgxpool.Pool, log *slog.Logger) error {
-	if _, err := pool.Exec(ctx, `CREATE SCHEMA IF NOT EXISTS `+Schema+`; CREATE SCHEMA IF NOT EXISTS `+RiverSchema); err != nil {
+	if _, err := pool.Exec(ctx, `CREATE SCHEMA IF NOT EXISTS `+Schema+`; CREATE SCHEMA IF NOT EXISTS `+RiverSchema+`; CREATE SCHEMA IF NOT EXISTS whatsmeow`); err != nil {
 		return fmt.Errorf("create schemas: %w", err)
 	}
 
