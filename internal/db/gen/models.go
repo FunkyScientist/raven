@@ -320,6 +320,7 @@ type Connection struct {
 	WaJid                 *string
 	CreatedAt             time.Time
 	UpdatedAt             time.Time
+	DownNotifiedAt        *time.Time
 }
 
 type ConnectionEvent struct {

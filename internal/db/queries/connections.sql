@@ -50,3 +50,10 @@ SELECT * FROM connections WHERE kind = $1 ORDER BY created_at;
 
 -- name: ListEnabledConnections :many
 SELECT * FROM connections WHERE enabled ORDER BY created_at;
+
+-- name: SetDownNotified :exec
+UPDATE connections SET down_notified_at = $2 WHERE id = $1;
+
+-- name: ListExpiringCredentials :many
+SELECT * FROM connections
+WHERE enabled AND credential_expires_at IS NOT NULL AND credential_expires_at < now() + interval '15 days';

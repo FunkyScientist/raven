@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"time"
 )
 
 type Store struct {
@@ -75,4 +76,30 @@ func (s *Store) Remove(rel string) error {
 		return nil
 	}
 	return err
+}
+
+// Prune deletes stored files not in keep (paths as stored in the database).
+// Files younger than an hour are left alone so in-flight uploads aren't lost.
+func (s *Store) Prune(keep []string) (int, error) {
+	set := make(map[string]bool, len(keep))
+	for _, k := range keep {
+		set[filepath.FromSlash(k)] = true
+	}
+	removed := 0
+	err := filepath.WalkDir(s.Dir, func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		rel, err := filepath.Rel(s.Dir, p)
+		if err != nil || set[rel] {
+			return nil
+		}
+		if info, err := d.Info(); err == nil && time.Since(info.ModTime()) > time.Hour {
+			if os.Remove(p) == nil {
+				removed++
+			}
+		}
+		return nil
+	})
+	return removed, err
 }

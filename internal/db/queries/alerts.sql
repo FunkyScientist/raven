@@ -106,3 +106,27 @@ SELECT value FROM system_settings WHERE key = $1;
 
 -- name: SetSetting :exec
 INSERT INTO system_settings (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = $2;
+
+-- name: SystemAlertExists :one
+SELECT EXISTS (SELECT 1 FROM alerts WHERE is_system AND dedupe_key = $1);
+
+-- name: CountHeld :one
+SELECT count(*) FROM deliveries WHERE connection_id = $1 AND status = 'held';
+
+-- name: DeleteOldAlerts :execrows
+DELETE FROM alerts a USING projects p
+WHERE a.project_id = p.id AND a.created_at < now() - make_interval(days => p.retention_days);
+
+-- name: ListPurgeableAttachments :many
+SELECT at.id, at.storage_path FROM alert_attachments at JOIN alerts a ON a.id = at.alert_id
+WHERE at.purged_at IS NULL AND a.created_at < now() - make_interval(days => sqlc.arg(days)::int)
+LIMIT 1000;
+
+-- name: MarkAttachmentPurged :exec
+UPDATE alert_attachments SET purged_at = now() WHERE id = $1;
+
+-- name: StoragePathInUse :one
+SELECT EXISTS (SELECT 1 FROM alert_attachments WHERE storage_path = $1 AND purged_at IS NULL);
+
+-- name: ListAllStoragePaths :many
+SELECT DISTINCT storage_path FROM alert_attachments;

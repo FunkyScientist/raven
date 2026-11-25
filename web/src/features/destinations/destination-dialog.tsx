@@ -254,7 +254,7 @@ function TargetForm({
         <Field label="Send">
           <Select value={minLevel} onValueChange={setMinLevel} options={levelOptions} />
         </Field>
-        <label className="flex items-center justify-between gap-3 self-end rounded-md border border-border bg-surface px-3 py-2">
+        <label className={cn("flex items-center justify-between gap-3 self-end rounded-md border border-border bg-surface px-3 py-2", project.isSystem && "hidden")}>
           <span className="text-[13px]">Default destination</span>
           <Switch checked={isDefault} onCheckedChange={setIsDefault} />
         </label>

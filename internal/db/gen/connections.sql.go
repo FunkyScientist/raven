@@ -16,7 +16,7 @@ import (
 const createConnection = `-- name: CreateConnection :one
 INSERT INTO connections (id, kind, name, config, secret_enc, secret_set_at, status, credential_expires_at, health_interval_seconds, notify_on_status)
 VALUES ($1, $2, $3, $4, $5, CASE WHEN $5::bytea IS NULL THEN NULL ELSE now() END, $6, $7, $8, $9)
-RETURNING id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at
+RETURNING id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at, down_notified_at
 `
 
 type CreateConnectionParams struct {
@@ -64,6 +64,7 @@ func (q *Queries) CreateConnection(ctx context.Context, arg CreateConnectionPara
 		&i.WaJid,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.DownNotifiedAt,
 	)
 	return i, err
 }
@@ -78,7 +79,7 @@ func (q *Queries) DeleteConnection(ctx context.Context, id uuid.UUID) error {
 }
 
 const getConnection = `-- name: GetConnection :one
-SELECT id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at FROM connections WHERE id = $1
+SELECT id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at, down_notified_at FROM connections WHERE id = $1
 `
 
 func (q *Queries) GetConnection(ctx context.Context, id uuid.UUID) (Connection, error) {
@@ -104,6 +105,7 @@ func (q *Queries) GetConnection(ctx context.Context, id uuid.UUID) (Connection, 
 		&i.WaJid,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.DownNotifiedAt,
 	)
 	return i, err
 }
@@ -159,7 +161,7 @@ func (q *Queries) ListConnectionEvents(ctx context.Context, arg ListConnectionEv
 }
 
 const listConnections = `-- name: ListConnections :many
-SELECT c.id, c.kind, c.name, c.config, c.secret_enc, c.secret_set_at, c.enabled, c.status, c.status_reason, c.status_changed_at, c.last_check_at, c.last_healthy_at, c.consecutive_failures, c.health_interval_seconds, c.notify_on_status, c.credential_expires_at, c.wa_jid, c.created_at, c.updated_at,
+SELECT c.id, c.kind, c.name, c.config, c.secret_enc, c.secret_set_at, c.enabled, c.status, c.status_reason, c.status_changed_at, c.last_check_at, c.last_healthy_at, c.consecutive_failures, c.health_interval_seconds, c.notify_on_status, c.credential_expires_at, c.wa_jid, c.created_at, c.updated_at, c.down_notified_at,
   (SELECT count(*) FROM destinations d WHERE d.connection_id = c.id) AS destination_count,
   (SELECT count(*) FROM deliveries dl WHERE dl.connection_id = c.id AND dl.status = 'held') AS held_count
 FROM connections c
@@ -186,6 +188,7 @@ type ListConnectionsRow struct {
 	WaJid                 *string
 	CreatedAt             time.Time
 	UpdatedAt             time.Time
+	DownNotifiedAt        *time.Time
 	DestinationCount      int64
 	HeldCount             int64
 }
@@ -219,6 +222,7 @@ func (q *Queries) ListConnections(ctx context.Context) ([]ListConnectionsRow, er
 			&i.WaJid,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.DownNotifiedAt,
 			&i.DestinationCount,
 			&i.HeldCount,
 		); err != nil {
@@ -233,7 +237,7 @@ func (q *Queries) ListConnections(ctx context.Context) ([]ListConnectionsRow, er
 }
 
 const listConnectionsByKind = `-- name: ListConnectionsByKind :many
-SELECT id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at FROM connections WHERE kind = $1 ORDER BY created_at
+SELECT id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at, down_notified_at FROM connections WHERE kind = $1 ORDER BY created_at
 `
 
 func (q *Queries) ListConnectionsByKind(ctx context.Context, kind ConnectionKind) ([]Connection, error) {
@@ -265,6 +269,7 @@ func (q *Queries) ListConnectionsByKind(ctx context.Context, kind ConnectionKind
 			&i.WaJid,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.DownNotifiedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -277,7 +282,7 @@ func (q *Queries) ListConnectionsByKind(ctx context.Context, kind ConnectionKind
 }
 
 const listEnabledConnections = `-- name: ListEnabledConnections :many
-SELECT id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at FROM connections WHERE enabled ORDER BY created_at
+SELECT id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at, down_notified_at FROM connections WHERE enabled ORDER BY created_at
 `
 
 func (q *Queries) ListEnabledConnections(ctx context.Context) ([]Connection, error) {
@@ -309,6 +314,53 @@ func (q *Queries) ListEnabledConnections(ctx context.Context) ([]Connection, err
 			&i.WaJid,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.DownNotifiedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listExpiringCredentials = `-- name: ListExpiringCredentials :many
+SELECT id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at, down_notified_at FROM connections
+WHERE enabled AND credential_expires_at IS NOT NULL AND credential_expires_at < now() + interval '15 days'
+`
+
+func (q *Queries) ListExpiringCredentials(ctx context.Context) ([]Connection, error) {
+	rows, err := q.db.Query(ctx, listExpiringCredentials)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Connection{}
+	for rows.Next() {
+		var i Connection
+		if err := rows.Scan(
+			&i.ID,
+			&i.Kind,
+			&i.Name,
+			&i.Config,
+			&i.SecretEnc,
+			&i.SecretSetAt,
+			&i.Enabled,
+			&i.Status,
+			&i.StatusReason,
+			&i.StatusChangedAt,
+			&i.LastCheckAt,
+			&i.LastHealthyAt,
+			&i.ConsecutiveFailures,
+			&i.HealthIntervalSeconds,
+			&i.NotifyOnStatus,
+			&i.CredentialExpiresAt,
+			&i.WaJid,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.DownNotifiedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -343,7 +395,7 @@ UPDATE connections SET
   last_healthy_at = CASE WHEN $2 = 'healthy' THEN now() ELSE last_healthy_at END,
   consecutive_failures = $4
 WHERE id = $1
-RETURNING id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at
+RETURNING id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at, down_notified_at
 `
 
 type SetConnectionStatusParams struct {
@@ -381,15 +433,30 @@ func (q *Queries) SetConnectionStatus(ctx context.Context, arg SetConnectionStat
 		&i.WaJid,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.DownNotifiedAt,
 	)
 	return i, err
+}
+
+const setDownNotified = `-- name: SetDownNotified :exec
+UPDATE connections SET down_notified_at = $2 WHERE id = $1
+`
+
+type SetDownNotifiedParams struct {
+	ID             uuid.UUID
+	DownNotifiedAt *time.Time
+}
+
+func (q *Queries) SetDownNotified(ctx context.Context, arg SetDownNotifiedParams) error {
+	_, err := q.db.Exec(ctx, setDownNotified, arg.ID, arg.DownNotifiedAt)
+	return err
 }
 
 const updateConnection = `-- name: UpdateConnection :one
 UPDATE connections SET
   name = $2, config = $3, enabled = $4, credential_expires_at = $5,
   health_interval_seconds = $6, notify_on_status = $7, updated_at = now()
-WHERE id = $1 RETURNING id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at
+WHERE id = $1 RETURNING id, kind, name, config, secret_enc, secret_set_at, enabled, status, status_reason, status_changed_at, last_check_at, last_healthy_at, consecutive_failures, health_interval_seconds, notify_on_status, credential_expires_at, wa_jid, created_at, updated_at, down_notified_at
 `
 
 type UpdateConnectionParams struct {
@@ -433,6 +500,7 @@ func (q *Queries) UpdateConnection(ctx context.Context, arg UpdateConnectionPara
 		&i.WaJid,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.DownNotifiedAt,
 	)
 	return i, err
 }

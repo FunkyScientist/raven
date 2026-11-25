@@ -50,3 +50,7 @@ INSERT INTO routing_rule_destinations (rule_id, destination_id) VALUES ($1, $2) 
 
 -- name: SetRulePriority :exec
 UPDATE routing_rules SET priority = $3 WHERE id = $1 AND project_id = $2;
+
+-- name: ListEnabledDestinationIDs :many
+SELECT d.id FROM destinations d JOIN connections c ON c.id = d.connection_id
+WHERE d.project_id = $1 AND d.enabled AND c.enabled;

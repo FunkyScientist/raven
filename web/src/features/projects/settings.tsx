@@ -209,11 +209,11 @@ function Group({ title, children, danger }: { title: string; children: ReactNode
 export function Row({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-3.5">
-      <div className="min-w-0 max-w-md flex-1">
+      <div className="min-w-[14rem] max-w-md flex-1">
         <div className="text-[13px] font-medium">{title}</div>
         {description && <div className="mt-0.5 text-[13px] text-fg-muted">{description}</div>}
       </div>
-      <div className="shrink-0">{children}</div>
+      <div className="max-w-full shrink-0">{children}</div>
     </div>
   );
 }

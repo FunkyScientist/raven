@@ -120,8 +120,15 @@ func (s *Service) Register(w *river.Workers) []*river.PeriodicJob {
 	river.AddWorker(w, &HealthcheckWorker{S: s})
 	river.AddWorker(w, &HealthSweepWorker{S: s})
 	river.AddWorker(w, &ExpireSweepWorker{S: s})
+	river.AddWorker(w, &NotifyStatusWorker{S: s})
+	river.AddWorker(w, &CredentialExpiryWorker{S: s})
+	river.AddWorker(w, &HeartbeatWorker{S: s})
+	river.AddWorker(w, &RetentionWorker{S: s})
 	return []*river.PeriodicJob{
 		river.NewPeriodicJob(river.PeriodicInterval(time.Minute), func() (river.JobArgs, *river.InsertOpts) { return jobs.HealthSweep{}, nil }, &river.PeriodicJobOpts{RunOnStart: true}),
 		river.NewPeriodicJob(river.PeriodicInterval(5*time.Minute), func() (river.JobArgs, *river.InsertOpts) { return jobs.ExpireSweep{}, nil }, &river.PeriodicJobOpts{RunOnStart: true}),
+		river.NewPeriodicJob(river.PeriodicInterval(time.Minute), func() (river.JobArgs, *river.InsertOpts) { return jobs.Heartbeat{}, nil }, &river.PeriodicJobOpts{RunOnStart: true}),
+		river.NewPeriodicJob(river.PeriodicInterval(6*time.Hour), func() (river.JobArgs, *river.InsertOpts) { return jobs.CredentialExpiryCheck{}, nil }, &river.PeriodicJobOpts{RunOnStart: true}),
+		river.NewPeriodicJob(river.PeriodicInterval(24*time.Hour), func() (river.JobArgs, *river.InsertOpts) { return jobs.RetentionCleanup{}, nil }, &river.PeriodicJobOpts{RunOnStart: true}),
 	}
 }

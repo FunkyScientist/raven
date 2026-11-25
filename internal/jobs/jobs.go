@@ -55,3 +55,11 @@ func (RetentionCleanup) Kind() string { return "retention_cleanup" }
 type Heartbeat struct{}
 
 func (Heartbeat) Kind() string { return "heartbeat" }
+
+// NotifyStatus sends a system alert if a connection is still in Status when it runs.
+type NotifyStatus struct {
+	ConnectionID uuid.UUID `json:"connection_id"`
+	Status       string    `json:"status"`
+}
+
+func (NotifyStatus) Kind() string { return "notify_status" }

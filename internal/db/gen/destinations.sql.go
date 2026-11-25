@@ -293,6 +293,31 @@ func (q *Queries) ListDestinationsByConnection(ctx context.Context, connectionID
 	return items, nil
 }
 
+const listEnabledDestinationIDs = `-- name: ListEnabledDestinationIDs :many
+SELECT d.id FROM destinations d JOIN connections c ON c.id = d.connection_id
+WHERE d.project_id = $1 AND d.enabled AND c.enabled
+`
+
+func (q *Queries) ListEnabledDestinationIDs(ctx context.Context, projectID uuid.UUID) ([]uuid.UUID, error) {
+	rows, err := q.db.Query(ctx, listEnabledDestinationIDs, projectID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []uuid.UUID{}
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listRules = `-- name: ListRules :many
 SELECT r.id, r.project_id, r.name, r.priority, r.match_levels, r.match_tags, r.stop, r.enabled, r.created_at, coalesce(array_agg(rd.destination_id) FILTER (WHERE rd.destination_id IS NOT NULL), '{}')::uuid[] AS destination_ids
 FROM routing_rules r LEFT JOIN routing_rule_destinations rd ON rd.rule_id = r.id

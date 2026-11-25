@@ -30,6 +30,30 @@ func (q *Queries) BumpDedupe(ctx context.Context, arg BumpDedupeParams) (int32, 
 	return count, err
 }
 
+const countHeld = `-- name: CountHeld :one
+SELECT count(*) FROM deliveries WHERE connection_id = $1 AND status = 'held'
+`
+
+func (q *Queries) CountHeld(ctx context.Context, connectionID uuid.UUID) (int64, error) {
+	row := q.db.QueryRow(ctx, countHeld, connectionID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const deleteOldAlerts = `-- name: DeleteOldAlerts :execrows
+DELETE FROM alerts a USING projects p
+WHERE a.project_id = p.id AND a.created_at < now() - make_interval(days => p.retention_days)
+`
+
+func (q *Queries) DeleteOldAlerts(ctx context.Context) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteOldAlerts)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const expireDeliveries = `-- name: ExpireDeliveries :many
 UPDATE deliveries dl SET status = 'expired', last_error = 'alert expired before it could be sent', updated_at = now()
 FROM alerts a
@@ -509,6 +533,30 @@ func (q *Queries) ListAlerts(ctx context.Context, arg ListAlertsParams) ([]ListA
 	return items, nil
 }
 
+const listAllStoragePaths = `-- name: ListAllStoragePaths :many
+SELECT DISTINCT storage_path FROM alert_attachments
+`
+
+func (q *Queries) ListAllStoragePaths(ctx context.Context) ([]string, error) {
+	rows, err := q.db.Query(ctx, listAllStoragePaths)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var storage_path string
+		if err := rows.Scan(&storage_path); err != nil {
+			return nil, err
+		}
+		items = append(items, storage_path)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listAttachments = `-- name: ListAttachments :many
 SELECT id, alert_id, filename, content_type, size_bytes, sha256, storage_path, purged_at FROM alert_attachments WHERE alert_id = $1 ORDER BY filename
 `
@@ -687,6 +735,46 @@ func (q *Queries) ListHeldForConnection(ctx context.Context, connectionID uuid.U
 	return items, nil
 }
 
+const listPurgeableAttachments = `-- name: ListPurgeableAttachments :many
+SELECT at.id, at.storage_path FROM alert_attachments at JOIN alerts a ON a.id = at.alert_id
+WHERE at.purged_at IS NULL AND a.created_at < now() - make_interval(days => $1::int)
+LIMIT 1000
+`
+
+type ListPurgeableAttachmentsRow struct {
+	ID          uuid.UUID
+	StoragePath string
+}
+
+func (q *Queries) ListPurgeableAttachments(ctx context.Context, days int32) ([]ListPurgeableAttachmentsRow, error) {
+	rows, err := q.db.Query(ctx, listPurgeableAttachments, days)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListPurgeableAttachmentsRow{}
+	for rows.Next() {
+		var i ListPurgeableAttachmentsRow
+		if err := rows.Scan(&i.ID, &i.StoragePath); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const markAttachmentPurged = `-- name: MarkAttachmentPurged :exec
+UPDATE alert_attachments SET purged_at = now() WHERE id = $1
+`
+
+func (q *Queries) MarkAttachmentPurged(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, markAttachmentPurged, id)
+	return err
+}
+
 const markSending = `-- name: MarkSending :exec
 UPDATE deliveries SET status = 'sending', attempts = attempts + 1, updated_at = now() WHERE id = $1
 `
@@ -759,6 +847,17 @@ func (q *Queries) SetSetting(ctx context.Context, arg SetSettingParams) error {
 	return err
 }
 
+const storagePathInUse = `-- name: StoragePathInUse :one
+SELECT EXISTS (SELECT 1 FROM alert_attachments WHERE storage_path = $1 AND purged_at IS NULL)
+`
+
+func (q *Queries) StoragePathInUse(ctx context.Context, storagePath string) (bool, error) {
+	row := q.db.QueryRow(ctx, storagePathInUse, storagePath)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
 const suppressIntoDigest = `-- name: SuppressIntoDigest :exec
 UPDATE deliveries SET status = 'suppressed', digest_id = $1::uuid, updated_at = now() WHERE id = ANY($2::uuid[])
 `
@@ -771,6 +870,17 @@ type SuppressIntoDigestParams struct {
 func (q *Queries) SuppressIntoDigest(ctx context.Context, arg SuppressIntoDigestParams) error {
 	_, err := q.db.Exec(ctx, suppressIntoDigest, arg.DigestID, arg.Ids)
 	return err
+}
+
+const systemAlertExists = `-- name: SystemAlertExists :one
+SELECT EXISTS (SELECT 1 FROM alerts WHERE is_system AND dedupe_key = $1)
+`
+
+func (q *Queries) SystemAlertExists(ctx context.Context, dedupeKey *string) (bool, error) {
+	row := q.db.QueryRow(ctx, systemAlertExists, dedupeKey)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
 }
 
 const upsertDedupe = `-- name: UpsertDedupe :exec

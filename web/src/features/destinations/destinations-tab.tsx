@@ -47,8 +47,8 @@ export function DestinationsTab({ project }: { project: Project }) {
 
   return (
     <Section
-      title="Destinations"
-      description="Where this project's alerts go. Defaults receive every alert unless routing rules say otherwise."
+      title={project.isSystem ? "System destinations" : "Destinations"}
+      description={project.isSystem ? "Where Raven tells you about itself: connections going down, coming back and expiring credentials. Every destination here gets them, except ones on the connection that has the problem." : "Where this project's alerts go. Defaults receive every alert unless routing rules say otherwise."}
       actions={
         <Button variant="primary" onClick={() => setAdding(true)}>
           <Plus /> Add destination
@@ -68,7 +68,7 @@ export function DestinationsTab({ project }: { project: Project }) {
         />
       ) : (
         <>
-          {data && defaults === 0 && (
+          {data && defaults === 0 && !project.isSystem && (
             <p className="rounded-md border border-warn/20 bg-warn/5 px-3 py-2 text-[13px] text-warn">
               No default destination yet. Alerts without explicit destinations will be rejected. Star one below.
             </p>
@@ -80,7 +80,7 @@ export function DestinationsTab({ project }: { project: Project }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[13px] font-medium">{d.name}</span>
-                    {d.isDefault && <Badge tone="accent">Default</Badge>}
+                    {d.isDefault && !project.isSystem && <Badge tone="accent">Default</Badge>}
                     {d.minLevel !== "info" && <Badge>{d.minLevel}+ only</Badge>}
                   </div>
                   <div className="flex items-center gap-1.5 truncate text-xs text-fg-subtle">
@@ -103,9 +103,11 @@ export function DestinationsTab({ project }: { project: Project }) {
                     </Button>
                   </DropdownTrigger>
                   <DropdownContent>
-                    <DropdownItem onSelect={() => update.mutate({ id: d.id, body: { isDefault: !d.isDefault } })}>
-                      <Star /> {d.isDefault ? "Remove from defaults" : "Make default"}
-                    </DropdownItem>
+                    {!project.isSystem && (
+                      <DropdownItem onSelect={() => update.mutate({ id: d.id, body: { isDefault: !d.isDefault } })}>
+                        <Star /> {d.isDefault ? "Remove from defaults" : "Make default"}
+                      </DropdownItem>
+                    )}
                     <DropdownItem onSelect={() => setEditing(d)}>
                       <Pencil /> Edit
                     </DropdownItem>
