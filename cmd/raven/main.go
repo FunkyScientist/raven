@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/signal"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/FunkyScientist/raven/internal/admin"
 	"github.com/FunkyScientist/raven/internal/app"
 	"github.com/FunkyScientist/raven/internal/config"
 	"github.com/FunkyScientist/raven/internal/db"
@@ -20,7 +22,7 @@ var version = "dev"
 func main() {
 	config.LoadDotEnv(".env")
 	root := &cobra.Command{Use: "raven", Short: "Self-hosted alerting hub", SilenceUsage: true}
-	root.AddCommand(serveCmd(), migrateCmd(), versionCmd())
+	root.AddCommand(serveCmd(), migrateCmd(), versionCmd(), openapiCmd())
 	root.AddCommand(adminCmd())
 	if err := root.Execute(); err != nil {
 		os.Exit(1)
@@ -70,6 +72,22 @@ func migrateCmd() *cobra.Command {
 			}
 			defer pool.Close()
 			return db.Migrate(ctx, pool, log)
+		},
+	}
+}
+
+func openapiCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:    "openapi",
+		Short:  "Print the admin API OpenAPI spec",
+		Hidden: true,
+		RunE: func(*cobra.Command, []string) error {
+			b, err := json.MarshalIndent(admin.OpenAPI(), "", "  ")
+			if err != nil {
+				return err
+			}
+			_, err = os.Stdout.Write(append(b, '\n'))
+			return err
 		},
 	}
 }

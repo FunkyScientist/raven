@@ -13,8 +13,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/sync/errgroup"
 
+	"github.com/FunkyScientist/raven/internal/admin"
 	"github.com/FunkyScientist/raven/internal/config"
 	"github.com/FunkyScientist/raven/internal/db"
+	"github.com/FunkyScientist/raven/internal/events"
 	"github.com/FunkyScientist/raven/internal/httpx"
 	"github.com/FunkyScientist/raven/internal/queue"
 	"github.com/FunkyScientist/raven/internal/web"
@@ -25,6 +27,8 @@ type App struct {
 	Log   *slog.Logger
 	Pool  *pgxpool.Pool
 	Queue *queue.Client
+	Bus   *events.Bus
+	Admin *admin.Server
 }
 
 // Run starts Raven and blocks until ctx is cancelled.
@@ -45,7 +49,11 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, version stri
 		return err
 	}
 
-	a := &App{Cfg: cfg, Log: log, Pool: pool}
+	a := &App{Cfg: cfg, Log: log, Pool: pool, Bus: events.New()}
+	a.Admin = admin.New(admin.Deps{Cfg: cfg, Log: log, Pool: pool, Bus: a.Bus})
+	if err := a.Admin.EnsureSetupToken(ctx); err != nil {
+		return err
+	}
 
 	a.Queue, err = queue.New(queue.Options{Pool: pool, Log: log, Workers: cfg.Workers})
 	if err != nil {
@@ -105,6 +113,7 @@ func (a *App) dashboardRouter() http.Handler {
 	r.Use(middleware.RequestID, httpx.RealIP(a.Cfg.TrustedProxies), httpx.AllowIPs(a.Cfg.DashboardAllowIPs),
 		httpx.Logger(a.Log, "dashboard"), middleware.Recoverer, httpx.SecurityHeaders)
 	r.Get("/healthz", a.health)
+	a.Admin.Mount(r)
 	r.Handle("/*", web.Handler())
 	return r
 }
