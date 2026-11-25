@@ -11,8 +11,8 @@ export function Logo({ className }: { className?: string }) {
           <stop offset="1" stopColor="oklch(0.2 0 0)" />
         </linearGradient>
         <linearGradient id={`${id}-mark`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="oklch(0.95 0.17 124)" />
-          <stop offset="1" stopColor="oklch(0.84 0.21 128)" />
+          <stop offset="0" style={{ stopColor: "color-mix(in oklab, var(--color-accent) 85%, white)" }} />
+          <stop offset="1" style={{ stopColor: "var(--color-accent)" }} />
         </linearGradient>
       </defs>
       <rect width="32" height="32" rx="8" fill={`url(#${id}-bg)`} />

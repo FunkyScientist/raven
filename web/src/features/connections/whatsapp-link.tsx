@@ -71,7 +71,7 @@ export function WhatsAppLinkDialog({ connection, open, onOpenChange }: { connect
       <DialogContent
         title={linked ? "WhatsApp linked" : `Link ${connection.name}`}
         description={linked ? undefined : "Use the phone that has the number you want Raven to send from."}
-        className="max-w-md"
+        className="sm:max-w-md"
         onInteractOutside={(e) => e.preventDefault()}
       >
         {linked ? (

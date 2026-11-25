@@ -12,7 +12,6 @@ import { ConfigFields } from "@/features/connections/config-form";
 import { smtpPresets, splitValues } from "@/features/connections/fields";
 import { api, errorMessage, unwrap } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
-import { spotlight } from "@/lib/hooks";
 
 type Search = { kind?: Kind };
 
@@ -46,9 +45,9 @@ function NewConnection() {
           {kinds.map((k) => (
             <button
               key={k.kind}
-              onPointerMove={spotlight}
+             
               onClick={() => navigate({ to: "/connections/new", search: { kind: k.kind } })}
-              className="surface spotlight group flex items-center gap-4 rounded-xl p-4 text-left transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[var(--shadow-pop)]"
+              className="surface lift group flex items-center gap-4 rounded-xl p-4 text-left"
             >
               <KindTile kind={k.kind} className="size-11 transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-110" />
               <div className="min-w-0 flex-1">

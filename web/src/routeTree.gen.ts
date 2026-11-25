@@ -19,6 +19,7 @@ import { Route as AppConnectionsIdRouteImport } from './routes/_app/connections/
 import { Route as AppConnectionsNewRouteImport } from './routes/_app/connections/new'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index'
 import { Route as AppProjectsSlugRouteImport } from './routes/_app/projects/$slug'
+import { Route as AppSettingsAppearanceRouteImport } from './routes/_app/settings/appearance'
 import { Route as AppSettingsAuditRouteImport } from './routes/_app/settings/audit'
 import { Route as AppSettingsSecurityRouteImport } from './routes/_app/settings/security'
 import { Route as AppSettingsSystemRouteImport } from './routes/_app/settings/system'
@@ -72,6 +73,11 @@ const AppProjectsSlugRoute = AppProjectsSlugRouteImport.update({
   path: '/projects/$slug',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsAppearanceRoute = AppSettingsAppearanceRouteImport.update({
+  id: '/settings/appearance',
+  path: '/settings/appearance',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsAuditRoute = AppSettingsAuditRouteImport.update({
   id: '/settings/audit',
   path: '/settings/audit',
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/connections/$id': typeof AppConnectionsIdRoute
   '/connections/new': typeof AppConnectionsNewRoute
   '/projects/$slug': typeof AppProjectsSlugRoute
+  '/settings/appearance': typeof AppSettingsAppearanceRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/security': typeof AppSettingsSecurityRoute
   '/settings/system': typeof AppSettingsSystemRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/connections/$id': typeof AppConnectionsIdRoute
   '/connections/new': typeof AppConnectionsNewRoute
   '/projects/$slug': typeof AppProjectsSlugRoute
+  '/settings/appearance': typeof AppSettingsAppearanceRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/security': typeof AppSettingsSecurityRoute
   '/settings/system': typeof AppSettingsSystemRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/_app/connections/$id': typeof AppConnectionsIdRoute
   '/_app/connections/new': typeof AppConnectionsNewRoute
   '/_app/projects/$slug': typeof AppProjectsSlugRoute
+  '/_app/settings/appearance': typeof AppSettingsAppearanceRoute
   '/_app/settings/audit': typeof AppSettingsAuditRoute
   '/_app/settings/security': typeof AppSettingsSecurityRoute
   '/_app/settings/system': typeof AppSettingsSystemRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/connections/$id'
     | '/connections/new'
     | '/projects/$slug'
+    | '/settings/appearance'
     | '/settings/audit'
     | '/settings/security'
     | '/settings/system'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/connections/$id'
     | '/connections/new'
     | '/projects/$slug'
+    | '/settings/appearance'
     | '/settings/audit'
     | '/settings/security'
     | '/settings/system'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/_app/connections/$id'
     | '/_app/connections/new'
     | '/_app/projects/$slug'
+    | '/_app/settings/appearance'
     | '/_app/settings/audit'
     | '/_app/settings/security'
     | '/_app/settings/system'
@@ -256,6 +268,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsSlugRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/appearance': {
+      id: '/_app/settings/appearance'
+      path: '/settings/appearance'
+      fullPath: '/settings/appearance'
+      preLoaderRoute: typeof AppSettingsAppearanceRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/audit': {
       id: '/_app/settings/audit'
       path: '/settings/audit'
@@ -286,6 +305,7 @@ interface AppRouteChildren {
   AppConnectionsIdRoute: typeof AppConnectionsIdRoute
   AppConnectionsNewRoute: typeof AppConnectionsNewRoute
   AppProjectsSlugRoute: typeof AppProjectsSlugRoute
+  AppSettingsAppearanceRoute: typeof AppSettingsAppearanceRoute
   AppSettingsAuditRoute: typeof AppSettingsAuditRoute
   AppSettingsSecurityRoute: typeof AppSettingsSecurityRoute
   AppSettingsSystemRoute: typeof AppSettingsSystemRoute
@@ -299,6 +319,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppConnectionsIdRoute: AppConnectionsIdRoute,
   AppConnectionsNewRoute: AppConnectionsNewRoute,
   AppProjectsSlugRoute: AppProjectsSlugRoute,
+  AppSettingsAppearanceRoute: AppSettingsAppearanceRoute,
   AppSettingsAuditRoute: AppSettingsAuditRoute,
   AppSettingsSecurityRoute: AppSettingsSecurityRoute,
   AppSettingsSystemRoute: AppSettingsSystemRoute,

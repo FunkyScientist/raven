@@ -75,7 +75,7 @@ export function DestinationsTab({ project }: { project: Project }) {
           )}
           <div className="surface overflow-hidden rounded-xl">
             {data?.map((d) => (
-              <div key={d.id} className={`flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0 ${d.enabled ? "" : "opacity-55"}`}>
+              <div key={d.id} className={`flex items-center gap-4 border-b border-border bg-surface px-4 py-3 transition-colors last:border-0 hover:bg-surface-2/40 ${d.enabled ? "" : "opacity-55"}`}>
                 <KindTile kind={d.connectionKind} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">

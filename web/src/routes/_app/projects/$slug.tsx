@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Page, PageHeader } from "@/components/page";
@@ -39,6 +40,10 @@ function ProjectPage() {
   const { tab = "destinations" } = Route.useSearch();
   const { data: p } = useQuery(projectQuery(slug));
   const { box, animate, register } = useIndicator(tab, [!!p]);
+  // on narrow screens the tab bar scrolls; keep the active tab in view
+  useEffect(() => {
+    document.querySelector(`[data-tab="${tab}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }, [tab]);
 
   if (!p) {
     return (
@@ -68,17 +73,18 @@ function ProjectPage() {
         description={p.description || <span className="font-mono text-xs">{p.slug}</span>}
         docTitle={p.name}
       />
-      <nav className="relative -mt-2 mb-8 flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <nav className="relative -mx-5 -mt-2 mb-8 flex gap-1 overflow-x-auto border-b border-border px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
         {box && (
           <span
             aria-hidden
-            className={cn("absolute bottom-0 h-0.5 rounded-full bg-accent shadow-[0_0_10px_oklch(0.9_0.2_124/0.7)]", animate && "transition-[left,width] duration-300 ease-[var(--ease-out-expo)]")}
+            className={cn("absolute bottom-0 h-0.5 rounded-full bg-accent shadow-[0_0_10px_color-mix(in_oklab,var(--color-accent)_70%,transparent)]", animate && "transition-[left,width] duration-300 ease-[var(--ease-out-expo)]")}
             style={{ left: box.left + 8, width: box.width - 16 }}
           />
         )}
         {tabs.map((t) => (
           <Link
             ref={register(t.id)}
+            data-tab={t.id}
             key={t.id}
             to="/projects/$slug"
             params={{ slug }}

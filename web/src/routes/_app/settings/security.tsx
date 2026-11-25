@@ -101,7 +101,7 @@ function SessionsSection() {
           const d = deviceLabel(s.userAgent);
           const Icon = d.mobile ? Smartphone : Laptop;
           return (
-            <div key={s.id} className="flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0">
+            <div key={s.id} className="flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0 transition-colors hover:bg-surface-2/40">
               <Icon className="size-4 text-fg-subtle" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-[13px] font-medium">

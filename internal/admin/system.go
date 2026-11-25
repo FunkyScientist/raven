@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/url"
+	"regexp"
 	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -77,5 +78,32 @@ func (s *Server) registerSystemSettings(api huma.API) {
 				return nil, ingestErr(err)
 			}
 			return &struct{ Body pipeline.IngestResult }{*res}, nil
+		})
+}
+
+type Appearance struct {
+	AccentColor string `json:"accentColor" maxLength:"7" doc:"Accent colour as #rrggbb; empty uses the default lime"`
+}
+
+var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+
+func (s *Server) registerAppearance(api huma.API) {
+	tags := []string{"system"}
+	// Public: the sign-in page needs it before anyone is signed in.
+	huma.Register(api, public(huma.Operation{OperationID: "get-appearance", Method: "GET", Path: "/appearance", Tags: tags}),
+		func(ctx context.Context, _ *Empty) (*struct{ Body Appearance }, error) {
+			return &struct{ Body Appearance }{Appearance{s.Svc.AccentColor(ctx)}}, nil
+		})
+	huma.Register(api, secured(huma.Operation{OperationID: "update-appearance", Method: "PUT", Path: "/appearance", Tags: tags}),
+		func(ctx context.Context, in *struct{ Body Appearance }) (*struct{ Body Appearance }, error) {
+			c := strings.ToLower(strings.TrimSpace(in.Body.AccentColor))
+			if c != "" && !hexColor.MatchString(c) {
+				return nil, huma.Error422UnprocessableEntity("Accent colour must look like #a3e635")
+			}
+			if err := s.Svc.SetAccentColor(ctx, c); err != nil {
+				return nil, err
+			}
+			s.audit(ctx, "appearance.update", "system", "", map[string]any{"accentColor": c})
+			return &struct{ Body Appearance }{Appearance{c}}, nil
 		})
 }

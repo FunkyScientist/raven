@@ -9,9 +9,9 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
     <div className="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-10">
       {/* drifting aurora + fine grid, kept very faint */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/2 top-[-18rem] h-[36rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,oklch(0.9_0.2_124/0.12),transparent)] blur-2xl [animation:aurora_14s_ease-in-out_infinite_alternate]" />
+        <div className="absolute left-1/2 top-[-18rem] h-[36rem] w-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--color-accent)_12%,transparent),transparent)] blur-2xl [animation:aurora_14s_ease-in-out_infinite_alternate]" />
         <div className="absolute bottom-[-20rem] right-[-10rem] h-[30rem] w-[40rem] rounded-full bg-[radial-gradient(closest-side,oklch(0.7_0.12_200/0.06),transparent)] blur-2xl [animation:aurora_18s_ease-in-out_infinite_alternate-reverse]" />
-        <div className="absolute inset-0 bg-[linear-gradient(oklch(1_0_0/0.03)_1px,transparent_1px),linear-gradient(90deg,oklch(1_0_0/0.03)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_35%,black,transparent)]" />
+        <div className="lattice absolute inset-0 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_35%,black,transparent)]" />
       </div>
       <div className="relative w-full max-w-[380px] animate-page-in">
         <div className="mb-7 flex flex-col items-center text-center">

@@ -49,6 +49,20 @@ func (s *Service) SaveSettings(ctx context.Context, st Settings) error {
 	return s.Q.SetSetting(ctx, gen.SetSettingParams{Key: "heartbeat_url", Value: url})
 }
 
+// AccentColor is the dashboard and docs accent as #rrggbb, or "" for the default.
+func (s *Service) AccentColor(ctx context.Context) string {
+	var c string
+	if v, err := s.Q.GetSetting(ctx, "accent_color"); err == nil {
+		_ = json.Unmarshal(v, &c)
+	}
+	return c
+}
+
+func (s *Service) SetAccentColor(ctx context.Context, c string) error {
+	v, _ := json.Marshal(c)
+	return s.Q.SetSetting(ctx, gen.SetSettingParams{Key: "accent_color", Value: v})
+}
+
 // --- system alerts ---------------------------------------------------------------
 
 type SystemAlert struct {

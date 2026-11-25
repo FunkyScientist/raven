@@ -61,9 +61,9 @@ function Audit() {
             <thead>
               <tr className="border-b border-border bg-surface text-left text-xs text-fg-subtle">
                 <th className="px-4 py-2.5 font-medium">Action</th>
-                <th className="px-4 py-2.5 font-medium">Target</th>
-                <th className="px-4 py-2.5 font-medium">Details</th>
-                <th className="px-4 py-2.5 font-medium">IP</th>
+                <th className="hidden px-4 py-2.5 font-medium sm:table-cell">Target</th>
+                <th className="hidden px-4 py-2.5 font-medium md:table-cell">Details</th>
+                <th className="hidden px-4 py-2.5 font-medium lg:table-cell">IP</th>
                 <th className="px-4 py-2.5 text-right font-medium">When</th>
               </tr>
             </thead>
@@ -74,17 +74,17 @@ function Audit() {
                   .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`)
                   .join(" · ");
                 return (
-                  <tr key={e.id} className="border-b border-border last:border-0 hover:bg-surface/60">
-                    <td className="px-4 py-2.5">
+                  <tr key={e.id} className="border-b border-border transition-colors last:border-0 hover:bg-surface-2/40">
+                    <td className="px-4 py-2.5" title={meta || undefined}>
                       <Badge tone={tone(e.action)} className="font-mono">
                         {e.action}
                       </Badge>
                     </td>
-                    <td className="px-4 py-2.5 text-fg-muted">{e.targetType || "—"}</td>
-                    <td className="max-w-sm truncate px-4 py-2.5 text-fg-muted" title={meta}>
+                    <td className="hidden px-4 py-2.5 text-fg-muted sm:table-cell">{e.targetType || "—"}</td>
+                    <td className="hidden max-w-sm truncate px-4 py-2.5 text-fg-muted md:table-cell" title={meta}>
                       {meta || "—"}
                     </td>
-                    <td className="px-4 py-2.5 font-mono text-xs text-fg-subtle">{e.ip}</td>
+                    <td className="hidden px-4 py-2.5 font-mono text-xs text-fg-subtle lg:table-cell">{e.ip}</td>
                     <td className="whitespace-nowrap px-4 py-2.5 text-right text-fg-subtle tabular">{dateTime(e.at)}</td>
                   </tr>
                 );

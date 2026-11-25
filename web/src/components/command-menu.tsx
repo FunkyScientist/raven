@@ -3,7 +3,7 @@ import { Command } from "cmdk";
 import { Dialog as D } from "radix-ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, ArrowDown, ArrowUp, Bell, Boxes, CornerDownLeft, Keyboard, LayoutGrid, LogOut, Plug, Plus, ScrollText, Search, ShieldCheck } from "lucide-react";
+import { Activity, Palette, ArrowDown, ArrowUp, Bell, Boxes, CornerDownLeft, Keyboard, LayoutGrid, LogOut, Plug, Plus, ScrollText, Search, ShieldCheck } from "lucide-react";
 import { projectsQuery } from "@/features/projects/queries";
 import { connectionsQuery } from "@/features/connections/queries";
 import { KindIcon } from "@/features/connections/kinds";
@@ -28,6 +28,7 @@ const pages = [
   { to: "/connections", label: "Connections", icon: Plug, keys: ["G", "C"] },
   { to: "/alerts", label: "Alerts", icon: Bell, keys: ["G", "A"] },
   { to: "/settings/system", label: "System settings", icon: Activity, keys: ["G", "S"] },
+  { to: "/settings/appearance", label: "Appearance", icon: Palette },
   { to: "/settings/security", label: "Security", icon: ShieldCheck },
   { to: "/settings/audit", label: "Audit log", icon: ScrollText },
 ];
@@ -35,7 +36,7 @@ const pages = [
 const goKeys: Record<string, string> = { o: "/", p: "/projects", c: "/connections", a: "/alerts", s: "/settings/system" };
 
 const item =
-  "group flex h-9 cursor-default select-none items-center gap-2.5 rounded-md px-2.5 text-[13px] text-fg-muted transition-colors duration-75 data-[selected=true]:bg-surface-3 data-[selected=true]:text-fg [&>svg]:size-4 [&>svg]:text-fg-subtle data-[selected=true]:[&>svg]:text-fg-muted";
+  "group flex h-9 cursor-pointer select-none items-center gap-2.5 rounded-md px-2.5 text-[13px] text-fg-muted transition-colors duration-75 data-[selected=true]:bg-surface-3 data-[selected=true]:text-fg [&>svg]:size-4 [&>svg]:text-fg-subtle data-[selected=true]:[&>svg]:text-fg-muted";
 const group =
   "px-1.5 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-fg-subtle";
 
@@ -104,8 +105,8 @@ export function CommandMenu() {
     <>
       <D.Root open={open} onOpenChange={setOpen}>
         <D.Portal>
-          <D.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[3px] data-[state=open]:animate-fade-in" />
-          <D.Content className="fixed left-1/2 top-[16vh] z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-xl border border-border-strong bg-surface-2/90 shadow-[var(--shadow-pop)] backdrop-blur-2xl data-[state=open]:animate-slide-up">
+          <D.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[3px] data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out" />
+          <D.Content className="fixed left-1/2 top-[16vh] z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-xl border border-border-strong bg-surface-2/90 shadow-[var(--shadow-pop)] backdrop-blur-2xl data-[state=open]:animate-slide-up data-[state=closed]:animate-slide-down-out">
             <D.Title className="sr-only">Command menu</D.Title>
             <D.Description className="sr-only">Jump to a page, project or connection, or run an action</D.Description>
             <div aria-hidden className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
@@ -211,6 +212,7 @@ function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: 
     ["Go to Connections", ["G", "C"]],
     ["Go to Alerts", ["G", "A"]],
     ["Go to System", ["G", "S"]],
+    ["Collapse or expand the sidebar", ["["]],
     ["Show this list", ["?"]],
   ];
   return (

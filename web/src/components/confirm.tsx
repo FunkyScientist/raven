@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api/client";
 import { toast } from "sonner";
+import { TriangleAlert } from "lucide-react";
 
 export function ConfirmDialog({
   open,
@@ -24,7 +25,17 @@ export function ConfirmDialog({
   const [busy, setBusy] = useState(false);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={title} description={description}>
+      <DialogContent
+        title={title}
+        description={description}
+        icon={
+          destructive ? (
+            <div className="grid size-8 place-items-center rounded-lg border border-danger/25 bg-danger/10 text-danger">
+              <TriangleAlert className="size-4" />
+            </div>
+          ) : undefined
+        }
+      >
         <DialogFooter className="mt-1">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Cancel

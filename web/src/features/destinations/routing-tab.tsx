@@ -244,7 +244,7 @@ function RuleDialog({ project, dests, rule, onClose }: { project: Project; dests
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title={rule ? "Edit rule" : "New rule"} className="max-w-lg">
+      <DialogContent title={rule ? "Edit rule" : "New rule"} className="sm:max-w-lg">
         <form
           className="space-y-5"
           onSubmit={(e) => {

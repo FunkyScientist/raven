@@ -240,7 +240,7 @@ function HeldSection({ c }: { c: Connection }) {
     >
       <div className="max-h-96 surface overflow-y-auto rounded-xl">
         {held.map((h) => (
-          <div key={h.id} className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5 last:border-0">
+          <div key={h.id} className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5 last:border-0 transition-colors hover:bg-surface-2/40">
             <LevelBar level={h.level} className="h-8" />
             <Link to="/alerts" search={{ alert: h.alertId }} className="min-w-0 flex-1">
               <div className="truncate text-[13px]">{h.subject || h.message}</div>

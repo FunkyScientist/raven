@@ -39,14 +39,14 @@ export function Select({
         <S.Content
           position="popper"
           sideOffset={4}
-          className="z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] origin-[var(--radix-select-content-transform-origin)] overflow-hidden rounded-lg border border-border-strong bg-surface-2/90 shadow-[var(--shadow-pop)] backdrop-blur-xl data-[state=open]:animate-slide-up"
+          className="z-50 max-h-72 min-w-[var(--radix-select-trigger-width)] origin-[var(--radix-select-content-transform-origin)] overflow-hidden rounded-lg border border-border-strong bg-surface-2/90 shadow-[var(--shadow-pop)] backdrop-blur-xl data-[state=open]:animate-slide-up data-[state=closed]:animate-fade-out"
         >
           <S.Viewport className="p-1">
             {options.map((o) => (
               <S.Item
                 key={o.value}
                 value={o.value}
-                className="relative flex cursor-default select-none items-center rounded-[6px] py-1.5 pl-2 pr-7 text-[13px] outline-none transition-colors duration-100 data-[highlighted]:bg-surface-3"
+                className="relative flex cursor-pointer select-none items-center rounded-[6px] py-1.5 pl-2 pr-7 text-[13px] outline-none transition-colors duration-100 data-[highlighted]:bg-surface-3"
               >
                 <S.ItemText>{o.label}</S.ItemText>
                 <S.ItemIndicator className="absolute right-2 animate-pop">

@@ -118,6 +118,7 @@ func (s *Server) newAPI(r chi.Router) huma.API {
 	s.registerAudit(api)
 	s.registerSystem(api)
 	s.registerSystemSettings(api)
+	s.registerAppearance(api)
 	s.registerOverview(api)
 	s.registerPasskeys(api)
 	s.registerConnections(api)

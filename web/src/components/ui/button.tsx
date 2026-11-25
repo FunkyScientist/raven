@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-accent text-accent-fg bg-[linear-gradient(to_bottom,oklch(1_0_0/0.16),transparent)] shadow-[inset_0_1px_0_oklch(1_0_0/0.35),inset_0_-1px_0_oklch(0_0_0/0.12),0_0_0_1px_oklch(0.75_0.2_124/0.5),0_2px_14px_-3px_oklch(0.9_0.2_124/0.45)] hover:bg-accent-hover hover:shadow-[inset_0_1px_0_oklch(1_0_0/0.4),inset_0_-1px_0_oklch(0_0_0/0.12),0_0_0_1px_oklch(0.75_0.2_124/0.55),0_4px_22px_-4px_oklch(0.9_0.2_124/0.6)]",
+          "bg-accent text-accent-fg bg-[linear-gradient(to_bottom,oklch(1_0_0/0.16),transparent)] shadow-[inset_0_1px_0_oklch(1_0_0/0.35),inset_0_-1px_0_oklch(0_0_0/0.12),0_0_0_1px_color-mix(in_oklab,var(--color-accent-ring)_50%,transparent),0_2px_14px_-3px_color-mix(in_oklab,var(--color-accent)_45%,transparent)] hover:bg-accent-hover hover:shadow-[inset_0_1px_0_oklch(1_0_0/0.4),inset_0_-1px_0_oklch(0_0_0/0.12),0_0_0_1px_color-mix(in_oklab,var(--color-accent-ring)_55%,transparent),0_4px_22px_-4px_color-mix(in_oklab,var(--color-accent)_60%,transparent)]",
         secondary:
           "bg-surface-2 text-fg border border-border-strong shadow-[inset_0_1px_0_oklch(1_0_0/0.05),0_1px_2px_oklch(0_0_0/0.3)] hover:bg-surface-3",
         ghost: "text-fg-muted hover:text-fg hover:bg-surface-2",

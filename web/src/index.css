@@ -23,7 +23,7 @@
   --color-accent: oklch(0.9 0.2 124);
   --color-accent-hover: oklch(0.94 0.19 124);
   --color-accent-fg: oklch(0.2 0.05 124);
-  --color-accent-soft: oklch(0.9 0.2 124 / 0.12);
+  --color-accent-soft: color-mix(in oklab, var(--color-accent) 12%, transparent);
 
   /* status */
   --color-ok: oklch(0.82 0.19 135);
@@ -59,6 +59,12 @@
   --animate-grow-up: grow-up 700ms var(--ease-out-expo) backwards;
   --animate-shimmer: shimmer 1.8s ease-in-out infinite;
   --animate-pop: pop 320ms var(--ease-spring);
+  --animate-fade-out: fade-out 140ms ease-in forwards;
+  --animate-slide-down-out: slide-down-out 140ms ease-in forwards;
+  --animate-slide-out: slide-out 200ms ease-in forwards;
+  --animate-slide-out-left: slide-out-left 200ms ease-in forwards;
+  --animate-sheet-up: sheet-up 320ms var(--ease-out-expo);
+  --animate-sheet-down: sheet-down 200ms ease-in forwards;
   --animate-breathe: breathe 2.4s ease-in-out infinite;
 
 }
@@ -93,8 +99,8 @@
   to { opacity: 1; transform: none; }
 }
 @keyframes row-in {
-  0% { opacity: 0; transform: translateY(-6px); background-color: oklch(0.9 0.2 124 / 0.12); }
-  30% { opacity: 1; transform: none; background-color: oklch(0.9 0.2 124 / 0.08); }
+  0% { opacity: 0; transform: translateY(-6px); background-color: color-mix(in oklab, var(--color-accent) 12%, transparent); }
+  30% { opacity: 1; transform: none; background-color: color-mix(in oklab, var(--color-accent) 8%, transparent); }
   100% { background-color: transparent; }
 }
 @keyframes grow-up {
@@ -117,6 +123,30 @@
   from { transform: translate(-50%, 0) scale(1); opacity: 0.8; }
   to { transform: translate(-46%, 3rem) scale(1.12); opacity: 1; }
 }
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes slide-down-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+@keyframes slide-out {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(32px); opacity: 0; }
+}
+@keyframes slide-out-left {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(-32px); opacity: 0; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes sheet-down {
+  from { transform: none; }
+  to { transform: translateY(100%); }
+}
 @keyframes reveal {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
@@ -125,6 +155,35 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /* One 24px lattice for every dot and line pattern. Dots sit exactly on line crossings,
+       and patterns use background-attachment: fixed so they share the viewport's origin. */
+    --lattice: 24px;
+    --dots: radial-gradient(circle at center, oklch(1 0 0 / 0.05) 1px, transparent 1.25px) calc(var(--lattice) / -2 + 0.5px) calc(var(--lattice) / -2 + 0.5px) / var(--lattice) var(--lattice);
+  }
+  /* Everything you can click shows a pointer. */
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="option"],
+  [role="switch"],
+  [role="radio"],
+  [role="checkbox"],
+  [cmdk-item],
+  select,
+  summary,
+  label[for],
+  input[type="color"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
   }
   html,
   body {
@@ -150,8 +209,8 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(60rem 28rem at 50% -12rem, oklch(0.9 0.2 124 / 0.055), transparent 70%),
-      radial-gradient(circle at center, oklch(1 0 0 / 0.045) 1px, transparent 1.2px) 0 0 / 22px 22px;
+      radial-gradient(60rem 28rem at 50% -12rem, color-mix(in oklab, var(--color-accent) 6%, transparent), transparent 70%),
+      var(--dots);
     mask-image: linear-gradient(to bottom, black, transparent 520px);
   }
   * {
@@ -200,29 +259,47 @@
     transition-duration: 1ms !important;
   }
 }
+/* the same, switched on from Settings → Appearance */
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* A soft light that follows the pointer. Pair with useSpotlight(). */
-@utility spotlight {
+/* Quiet hover for interactive cards: the edge brightens and a hairline of light runs along the top. */
+@utility lift {
   position: relative;
-  isolation: isolate;
-  &::after {
+  transition: border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
+  &::before {
     content: "";
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
+    inset: 0 12% auto;
+    height: 1px;
     pointer-events: none;
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.22), transparent);
     opacity: 0;
-    transition: opacity 300ms ease;
-    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), oklch(0.9 0.2 124 / 0.07), transparent 65%);
+    transition: opacity 250ms ease;
   }
-  &:hover::after {
+  &:hover {
+    border-color: var(--color-border-strong);
+    background-color: color-mix(in oklab, var(--color-surface) 82%, var(--color-surface-2));
+  }
+  &:hover::before {
     opacity: 1;
   }
+}
+
+/* Grid lines on the shared lattice. */
+@utility lattice {
+  background-image: linear-gradient(oklch(1 0 0 / 0.035) 1px, transparent 1px), linear-gradient(90deg, oklch(1 0 0 / 0.035) 1px, transparent 1px);
+  background-size: var(--lattice) var(--lattice);
+  background-attachment: fixed;
 }
 
 /* Raised surface with a hairline top highlight. */

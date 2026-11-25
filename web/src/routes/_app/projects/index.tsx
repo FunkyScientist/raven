@@ -14,7 +14,6 @@ import { projectsQuery, type Project } from "@/features/projects/queries";
 import { api, errorMessage, unwrap } from "@/lib/api/client";
 import { Monogram } from "@/components/monogram";
 import { timeAgo } from "@/lib/format";
-import { spotlight } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 type Search = { new?: boolean };
@@ -96,9 +95,9 @@ function ProjectCard({ project: p }: { project: Project }) {
     <Link
       to="/projects/$slug"
       params={{ slug: p.slug }}
-      onPointerMove={spotlight}
+     
       className={cn(
-        "surface spotlight group flex flex-col rounded-xl p-4 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[var(--shadow-pop)]",
+        "surface lift group flex flex-col rounded-xl p-4",
         !p.enabled && "opacity-70 hover:opacity-100",
       )}
     >

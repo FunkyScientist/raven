@@ -143,7 +143,7 @@ function LiveResult({ alertId }: { alertId: string }) {
   return (
     <div className="animate-slide-up surface overflow-hidden rounded-xl">
       {data?.deliveries.map((d) => (
-        <div key={d.id} className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5 last:border-0">
+        <div key={d.id} className="flex items-center gap-3 border-b border-border bg-surface px-4 py-2.5 last:border-0 transition-colors hover:bg-surface-2/40">
           <KindIcon kind={d.connectionKind} className="text-fg-muted" />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[13px]">{d.destinationName}</div>

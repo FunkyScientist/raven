@@ -15,7 +15,7 @@ import { alertsQuery } from "@/features/alerts/queries";
 import { api, unwrap } from "@/lib/api/client";
 import { bytes, timeAgo } from "@/lib/format";
 import { liveStatus } from "@/lib/sse";
-import { spotlight, useArrivals, useCountUp, useNow } from "@/lib/hooks";
+import { useArrivals, useCountUp, useNow } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/")({
@@ -88,6 +88,7 @@ function Overview() {
 
       <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
+          to="/alerts"
           icon={Bell}
           label="Alerts · 24h"
           value={o?.alerts24h}
@@ -104,6 +105,8 @@ function Overview() {
           spark={hourlyTotals}
         />
         <Stat
+          to="/alerts"
+          search={o && o.failed24h > 0 ? { status: "failed" } : undefined}
           icon={CheckCheck}
           label="Delivered · 24h"
           value={rate ?? undefined}
@@ -114,8 +117,9 @@ function Overview() {
           tone={o && o.failed24h > 0 ? "warn" : undefined}
           meter={rate ?? undefined}
         />
-        <Stat icon={Hourglass} label="Held" value={o?.held} foot={o ? (o.held ? "waiting for a connection" : "nothing waiting") : undefined} tone={o?.held ? "orange" : undefined} />
+        <Stat to="/alerts" search={{ status: "held" }} icon={Hourglass} label="Held" value={o?.held} foot={o ? (o.held ? "waiting for a connection" : "nothing waiting") : undefined} tone={o?.held ? "orange" : undefined} />
         <Stat
+          to="/connections"
           icon={Plug}
           label="Connections"
           value={conns ? healthy : undefined}
@@ -216,6 +220,8 @@ function LivePill() {
 }
 
 function Stat({
+  to,
+  search,
   icon: Icon,
   label,
   value,
@@ -228,6 +234,8 @@ function Stat({
   meter,
   health,
 }: {
+  to: "/alerts" | "/connections";
+  search?: { status: "failed" | "held" };
   icon: typeof Bell;
   label: string;
   value?: number;
@@ -243,7 +251,7 @@ function Stat({
   const n = useCountUp(value);
   const loading = value === undefined && !empty;
   return (
-    <div onPointerMove={spotlight} className="surface spotlight group relative flex flex-col overflow-hidden rounded-xl px-4 pt-3.5 pb-3">
+    <Link to={to} search={search} className="surface lift group relative flex flex-col overflow-hidden rounded-xl px-4 pt-3.5 pb-3">
       <div className="flex items-center justify-between">
         <span className="text-xs text-fg-subtle">{label}</span>
         <Icon className={cn("size-3.5 text-fg-subtle transition-colors group-hover:text-fg-muted", tone === "danger" && "text-danger", tone === "orange" && "text-orange", tone === "warn" && "text-warn")} />
@@ -283,7 +291,7 @@ function Stat({
           <div className="h-1.5 rounded-full bg-surface-3/60" />
         )}
       </div>
-    </div>
+    </Link>
   );
 }
 

@@ -74,7 +74,7 @@ function DrawerBody({ id }: { id: string }) {
             <div className="surface overflow-hidden rounded-xl">
               {a.deliveries.length === 0 && <div className="bg-surface px-4 py-3 text-[13px] text-fg-subtle">No deliveries</div>}
               {a.deliveries.map((d) => (
-                <div key={d.id} className="border-b border-border bg-surface px-4 py-3 last:border-0">
+                <div key={d.id} className="border-b border-border bg-surface px-4 py-3 last:border-0 transition-colors hover:bg-surface-2/40">
                   <div className="flex items-center gap-3">
                     <KindIcon kind={d.connectionKind} className="text-fg-muted" />
                     <div className="min-w-0 flex-1">

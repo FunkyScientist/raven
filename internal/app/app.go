@@ -152,7 +152,7 @@ func (a *App) apiRouter() http.Handler {
 	r.Use(middleware.RequestID, httpx.RealIP(a.Cfg.TrustedProxies), httpx.Logger(a.Log, "api"), countRequests("api"), middleware.Recoverer)
 	r.Get("/healthz", a.health)
 	a.API.Mount(r)
-	d := docs.Handler(a.Cfg.APIURL.String(), a.Admin.Version)
+	d := docs.Handler(a.Cfg.APIURL.String(), a.Admin.Version, a.Svc.AccentColor)
 	r.Handle("/docs", d)
 	r.Handle("/docs/static/*", d)
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/docs", http.StatusFound) })

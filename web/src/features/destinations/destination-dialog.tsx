@@ -48,7 +48,7 @@ export function DestinationDialog({
       <DialogContent
         title={editing ? `Edit ${editing.name}` : conn ? `Add ${kindLabel(conn.kind)} destination` : "Add destination"}
         description={!conn && !editing ? "Pick the connection to send through." : undefined}
-        className="max-w-lg"
+        className="sm:max-w-lg"
       >
         {!conn ? (
           <ConnectionPicker connections={connections} onPick={setConnId} />

@@ -54,7 +54,7 @@ export function PasskeysSection() {
         ) : (
           <div className="surface overflow-hidden rounded-xl">
             {keys?.map((k) => (
-              <div key={k.id} className="flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0">
+              <div key={k.id} className="flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0 transition-colors hover:bg-surface-2/40">
                 <KeyRound className="size-4 text-fg-subtle" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 text-[13px] font-medium">

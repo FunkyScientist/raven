@@ -46,7 +46,7 @@ export function ApiKeysTab({ project }: { project: Project }) {
       ) : (
         <div className="surface overflow-hidden rounded-xl">
           {[...active, ...revoked].map((k) => (
-            <div key={k.id} className="flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0">
+            <div key={k.id} className="flex items-center gap-4 border-b border-border bg-surface px-4 py-3 last:border-0 transition-colors hover:bg-surface-2/40">
               <KeyRound className="size-4 shrink-0 text-fg-subtle" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -125,7 +125,7 @@ function CreateKeyDialog({ project, open, onOpenChange }: { project: Project; op
       <DialogContent
         title={key ? "Save your key" : "Create API key"}
         description={key ? "This is the only time the full key is shown. Store it somewhere safe." : "Name it after where it'll be used."}
-        className="max-w-lg"
+        className="sm:max-w-lg"
       >
         {key ? (
           <div className="space-y-4">
