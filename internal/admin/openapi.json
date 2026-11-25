@@ -1186,6 +1186,78 @@
         ],
         "type": "object"
       },
+      "Overview": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts24h": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "alertsPrev24h": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "attachmentDiskBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "connectionStatus": {
+            "additionalProperties": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "daily": {
+            "description": "Last 7 days, one point per day",
+            "items": {
+              "$ref": "#/components/schemas/SeriesPoint"
+            },
+            "type": "array"
+          },
+          "failed24h": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "held": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "hourly": {
+            "description": "Last 24 hours, one point per hour",
+            "items": {
+              "$ref": "#/components/schemas/SeriesPoint"
+            },
+            "type": "array"
+          },
+          "pending": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "projects": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sent24h": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "alerts24h",
+          "alertsPrev24h",
+          "sent24h",
+          "failed24h",
+          "held",
+          "pending",
+          "projects",
+          "connectionStatus",
+          "hourly",
+          "daily",
+          "attachmentDiskBytes"
+        ],
+        "type": "object"
+      },
       "Project": {
         "additionalProperties": false,
         "properties": {
@@ -1478,6 +1550,34 @@
           "stop",
           "enabled",
           "destinationIds"
+        ],
+        "type": "object"
+      },
+      "SeriesPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "critical": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "info": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "warning": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "at",
+          "info",
+          "warning",
+          "critical"
         ],
         "type": "object"
       },
@@ -3004,6 +3104,41 @@
         ],
         "tags": [
           "alerts"
+        ]
+      }
+    },
+    "/overview": {
+      "get": {
+        "operationId": "overview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "system"
         ]
       }
     },

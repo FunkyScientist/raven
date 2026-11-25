@@ -406,6 +406,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects": {
         parameters: {
             query?: never;
@@ -972,6 +988,31 @@ export interface components {
             /** Format: int64 */
             nextCursor?: number;
         };
+        Overview: {
+            /** Format: int64 */
+            alerts24h: number;
+            /** Format: int64 */
+            alertsPrev24h: number;
+            /** Format: int64 */
+            attachmentDiskBytes: number;
+            connectionStatus: {
+                [key: string]: number;
+            };
+            /** @description Last 7 days, one point per day */
+            daily: components["schemas"]["SeriesPoint"][];
+            /** Format: int64 */
+            failed24h: number;
+            /** Format: int64 */
+            held: number;
+            /** @description Last 24 hours, one point per hour */
+            hourly: components["schemas"]["SeriesPoint"][];
+            /** Format: int64 */
+            pending: number;
+            /** Format: int64 */
+            projects: number;
+            /** Format: int64 */
+            sent24h: number;
+        };
         Project: {
             /** Format: int64 */
             alerts24h: number;
@@ -1055,6 +1096,16 @@ export interface components {
             matchTags: string[];
             name: string;
             stop: boolean;
+        };
+        SeriesPoint: {
+            /** Format: date-time */
+            at: string;
+            /** Format: int64 */
+            critical: number;
+            /** Format: int64 */
+            info: number;
+            /** Format: int64 */
+            warning: number;
         };
         SessionInfo: {
             /** Format: date-time */
@@ -2011,6 +2062,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
             };
             /** @description Error */
             default: {
