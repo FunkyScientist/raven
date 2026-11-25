@@ -147,6 +147,20 @@
   from { transform: none; }
   to { transform: translateY(100%); }
 }
+/* Switch knob: stretches mid-travel and settles back into shape (see ui/switch.tsx).
+   The 0% frames match the pressed knob, since a click always presses it first.
+   Each half has its own easing: speed up into the stretch, then glide out of it,
+   so the knob never stalls in the middle. */
+@keyframes knob-on {
+  0% { translate: 0 0; width: 30px; animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.6); }
+  45% { translate: 5px 0; width: 34px; animation-timing-function: cubic-bezier(0.1, 0.4, 0.25, 1); }
+  100% { translate: 16px 0; width: 26px; }
+}
+@keyframes knob-off {
+  0% { translate: 12px 0; width: 30px; animation-timing-function: cubic-bezier(0.45, 0, 0.9, 0.6); }
+  45% { translate: 3px 0; width: 34px; animation-timing-function: cubic-bezier(0.1, 0.4, 0.25, 1); }
+  100% { translate: 0 0; width: 26px; }
+}
 @keyframes reveal {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
