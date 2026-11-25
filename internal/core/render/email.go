@@ -10,12 +10,14 @@ import (
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
+	gmhtml "github.com/yuin/goldmark/renderer/html"
 
 	"github.com/FunkyScientist/raven/internal/core"
 )
 
 var (
-	md       = goldmark.New(goldmark.WithExtensions(extension.GFM))
+	// hard wraps: a single newline is a line break, matching Discord and WhatsApp
+	md       = goldmark.New(goldmark.WithExtensions(extension.GFM), goldmark.WithRendererOptions(gmhtml.WithHardWraps()))
 	sanitize = bluemonday.UGCPolicy()
 )
 

@@ -60,3 +60,11 @@ func TestFormattingAcrossChannels(t *testing.T) {
 		t.Fatalf("email styles missing:\n%s", h)
 	}
 }
+
+func TestEmailKeepsLineBreaks(t *testing.T) {
+	m := &core.Message{AlertID: uuid.New(), Format: core.Markdown, Body: "> one\n> two\n\nline a\nline b", CreatedAt: time.Now()}
+	h := string(BodyHTML(m))
+	if strings.Count(h, "<br") < 2 {
+		t.Fatalf("single newlines should become line breaks:\n%s", h)
+	}
+}
