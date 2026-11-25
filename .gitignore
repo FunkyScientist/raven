@@ -1,0 +1,16 @@
+# build output
+/bin/
+/tmp/
+internal/web/dist/*
+!internal/web/dist/.gitkeep
+
+# web
+web/node_modules/
+web/dist/
+web/.tanstack/
+
+# env & data
+.env
+/data/
+
+*.exe
