@@ -12,7 +12,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "peer group relative inline-flex h-[22px] w-12 shrink-0 cursor-pointer items-center rounded-full p-[3px] outline-offset-2",
+        "peer group/switch relative inline-flex h-[22px] w-12 shrink-0 cursor-pointer items-center rounded-full p-[3px] outline-offset-2",
         "bg-[oklch(0.3_0_0)] shadow-[inset_0_0_0_1px_oklch(1_0_0/0.06)] transition-[background-color,box-shadow] duration-300 ease-out",
         "hover:bg-[oklch(0.34_0_0)] data-[state=checked]:bg-accent data-[state=checked]:shadow-none data-[state=checked]:hover:bg-accent-hover",
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -28,8 +28,8 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
           "transition-[transform,width,scale,background-color] duration-[360ms,200ms,200ms,250ms] ease-[cubic-bezier(0.3,1.3,0.6,1),ease-out,ease-out,ease-out]",
           "translate-x-0 data-[state=checked]:translate-x-4",
           // pressed: the knob stretches toward the middle and swells slightly
-          "group-active:w-[30px] group-active:scale-y-110 group-active:data-[state=checked]:translate-x-3",
-          "group-disabled:group-active:w-[26px] group-disabled:group-active:scale-y-100",
+          "group-active/switch:w-[30px] group-active/switch:scale-y-110 group-active/switch:data-[state=checked]:translate-x-3",
+          "group-disabled/switch:group-active/switch:w-[26px] group-disabled/switch:group-active/switch:scale-y-100",
         )}
       />
     </SwitchPrimitive.Root>
