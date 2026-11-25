@@ -3401,6 +3401,26 @@
       },
       "patch": {
         "operationId": "update-destination",
+        "parameters": [
+          {
+            "description": "Project ID or slug",
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "Project ID or slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "destId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3660,6 +3680,26 @@
       },
       "put": {
         "operationId": "update-rule",
+        "parameters": [
+          {
+            "description": "Project ID or slug",
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "Project ID or slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ruleId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {

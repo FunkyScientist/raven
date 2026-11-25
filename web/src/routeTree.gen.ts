@@ -14,7 +14,9 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAlertsRouteImport } from './routes/_app/alerts'
-import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
+import { Route as AppConnectionsIndexRouteImport } from './routes/_app/connections/index'
+import { Route as AppConnectionsIdRouteImport } from './routes/_app/connections/$id'
+import { Route as AppConnectionsNewRouteImport } from './routes/_app/connections/new'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index'
 import { Route as AppProjectsSlugRouteImport } from './routes/_app/projects/$slug'
 import { Route as AppSettingsAuditRouteImport } from './routes/_app/settings/audit'
@@ -45,9 +47,19 @@ const AppAlertsRoute = AppAlertsRouteImport.update({
   path: '/alerts',
   getParentRoute: () => AppRoute,
 } as any)
-const AppConnectionsRoute = AppConnectionsRouteImport.update({
-  id: '/connections',
-  path: '/connections',
+const AppConnectionsIndexRoute = AppConnectionsIndexRouteImport.update({
+  id: '/connections/',
+  path: '/connections/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConnectionsIdRoute = AppConnectionsIdRouteImport.update({
+  id: '/connections/$id',
+  path: '/connections/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConnectionsNewRoute = AppConnectionsNewRouteImport.update({
+  id: '/connections/new',
+  path: '/connections/new',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
@@ -81,23 +93,27 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
   '/alerts': typeof AppAlertsRoute
-  '/connections': typeof AppConnectionsRoute
+  '/connections/$id': typeof AppConnectionsIdRoute
+  '/connections/new': typeof AppConnectionsNewRoute
   '/projects/$slug': typeof AppProjectsSlugRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/security': typeof AppSettingsSecurityRoute
   '/settings/system': typeof AppSettingsSystemRoute
+  '/connections/': typeof AppConnectionsIndexRoute
   '/projects/': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
   '/alerts': typeof AppAlertsRoute
-  '/connections': typeof AppConnectionsRoute
   '/': typeof AppIndexRoute
+  '/connections/$id': typeof AppConnectionsIdRoute
+  '/connections/new': typeof AppConnectionsNewRoute
   '/projects/$slug': typeof AppProjectsSlugRoute
   '/settings/audit': typeof AppSettingsAuditRoute
   '/settings/security': typeof AppSettingsSecurityRoute
   '/settings/system': typeof AppSettingsSystemRoute
+  '/connections': typeof AppConnectionsIndexRoute
   '/projects': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesById {
@@ -106,12 +122,14 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
   '/_app/alerts': typeof AppAlertsRoute
-  '/_app/connections': typeof AppConnectionsRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/connections/$id': typeof AppConnectionsIdRoute
+  '/_app/connections/new': typeof AppConnectionsNewRoute
   '/_app/projects/$slug': typeof AppProjectsSlugRoute
   '/_app/settings/audit': typeof AppSettingsAuditRoute
   '/_app/settings/security': typeof AppSettingsSecurityRoute
   '/_app/settings/system': typeof AppSettingsSystemRoute
+  '/_app/connections/': typeof AppConnectionsIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
 }
 export interface FileRouteTypes {
@@ -121,23 +139,27 @@ export interface FileRouteTypes {
     | '/login'
     | '/setup'
     | '/alerts'
-    | '/connections'
+    | '/connections/$id'
+    | '/connections/new'
     | '/projects/$slug'
     | '/settings/audit'
     | '/settings/security'
     | '/settings/system'
+    | '/connections/'
     | '/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/setup'
     | '/alerts'
-    | '/connections'
     | '/'
+    | '/connections/$id'
+    | '/connections/new'
     | '/projects/$slug'
     | '/settings/audit'
     | '/settings/security'
     | '/settings/system'
+    | '/connections'
     | '/projects'
   id:
     | '__root__'
@@ -145,12 +167,14 @@ export interface FileRouteTypes {
     | '/login'
     | '/setup'
     | '/_app/alerts'
-    | '/_app/connections'
     | '/_app/'
+    | '/_app/connections/$id'
+    | '/_app/connections/new'
     | '/_app/projects/$slug'
     | '/_app/settings/audit'
     | '/_app/settings/security'
     | '/_app/settings/system'
+    | '/_app/connections/'
     | '/_app/projects/'
   fileRoutesById: FileRoutesById
 }
@@ -197,11 +221,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAlertsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/connections': {
-      id: '/_app/connections'
+    '/_app/connections/': {
+      id: '/_app/connections/'
       path: '/connections'
-      fullPath: '/connections'
-      preLoaderRoute: typeof AppConnectionsRouteImport
+      fullPath: '/connections/'
+      preLoaderRoute: typeof AppConnectionsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/connections/$id': {
+      id: '/_app/connections/$id'
+      path: '/connections/$id'
+      fullPath: '/connections/$id'
+      preLoaderRoute: typeof AppConnectionsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/connections/new': {
+      id: '/_app/connections/new'
+      path: '/connections/new'
+      fullPath: '/connections/new'
+      preLoaderRoute: typeof AppConnectionsNewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/projects/': {
@@ -244,23 +282,27 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAlertsRoute: typeof AppAlertsRoute
-  AppConnectionsRoute: typeof AppConnectionsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppConnectionsIdRoute: typeof AppConnectionsIdRoute
+  AppConnectionsNewRoute: typeof AppConnectionsNewRoute
   AppProjectsSlugRoute: typeof AppProjectsSlugRoute
   AppSettingsAuditRoute: typeof AppSettingsAuditRoute
   AppSettingsSecurityRoute: typeof AppSettingsSecurityRoute
   AppSettingsSystemRoute: typeof AppSettingsSystemRoute
+  AppConnectionsIndexRoute: typeof AppConnectionsIndexRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAlertsRoute: AppAlertsRoute,
-  AppConnectionsRoute: AppConnectionsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppConnectionsIdRoute: AppConnectionsIdRoute,
+  AppConnectionsNewRoute: AppConnectionsNewRoute,
   AppProjectsSlugRoute: AppProjectsSlugRoute,
   AppSettingsAuditRoute: AppSettingsAuditRoute,
   AppSettingsSecurityRoute: AppSettingsSecurityRoute,
   AppSettingsSystemRoute: AppSettingsSystemRoute,
+  AppConnectionsIndexRoute: AppConnectionsIndexRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,
 }
 

@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list-alerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-alert"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/audit": {
         parameters: {
             query?: never;
@@ -164,6 +196,183 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list-connections"];
+        put?: never;
+        post: operations["create-connection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check credentials without saving */
+        post: operations["test-connection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get-connection"];
+        put?: never;
+        post?: never;
+        delete: operations["delete-connection"];
+        options?: never;
+        head?: never;
+        patch: operations["update-connection"];
+        trace?: never;
+    };
+    "/connections/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check-connection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{id}/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["connection-destinations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{id}/held": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["connection-held"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["connection-history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["release-held"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/connections/{id}/targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["connection-targets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deliveries/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel-delivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deliveries/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["retry-delivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects": {
         parameters: {
             query?: never;
@@ -228,6 +437,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{project}/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list-destinations"];
+        put?: never;
+        post: operations["create-destination"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project}/destinations/{destId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete-destination"];
+        options?: never;
+        head?: never;
+        patch: operations["update-destination"];
+        trace?: never;
+    };
+    "/projects/{project}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list-rules"];
+        put?: never;
+        post: operations["create-rule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project}/rules-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reorder-rules"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project}/rules/{ruleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["update-rule"];
+        post?: never;
+        delete: operations["delete-rule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["send-test"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -242,6 +547,74 @@ export interface components {
             prefix: string;
             /** Format: date-time */
             revokedAt?: string;
+        };
+        AlertDetail: {
+            attachments: components["schemas"]["AttachmentOut"][];
+            /** Format: date-time */
+            createdAt: string;
+            dedupeKey?: string;
+            deliveries: components["schemas"]["DeliveryOut"][];
+            /** Format: int64 */
+            deliveryCount: number;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: int64 */
+            failedCount: number;
+            format: string;
+            id: string;
+            isSystem: boolean;
+            isTest: boolean;
+            /** @enum {string} */
+            level: "info" | "warning" | "critical";
+            message: string;
+            metadata: {
+                [key: string]: unknown;
+            };
+            /** Format: int64 */
+            pendingCount: number;
+            projectId: string;
+            projectName: string;
+            projectSlug: string;
+            /** Format: int32 */
+            repeatCount: number;
+            /** Format: int64 */
+            sentCount: number;
+            sourceIp?: string;
+            subject: string;
+            tags: string[];
+        };
+        AlertSummary: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            deliveryCount: number;
+            /** Format: int64 */
+            failedCount: number;
+            id: string;
+            isSystem: boolean;
+            isTest: boolean;
+            /** @enum {string} */
+            level: "info" | "warning" | "critical";
+            message: string;
+            /** Format: int64 */
+            pendingCount: number;
+            projectId: string;
+            projectName: string;
+            projectSlug: string;
+            /** Format: int32 */
+            repeatCount: number;
+            /** Format: int64 */
+            sentCount: number;
+            subject: string;
+            tags: string[];
+        };
+        AttachmentOut: {
+            contentType: string;
+            filename: string;
+            id: string;
+            purged: boolean;
+            /** Format: int64 */
+            size: number;
         };
         AuditEntry: {
             action: string;
@@ -270,10 +643,78 @@ export interface components {
             current: string;
             next: string;
         };
+        CheckResult: {
+            message: string;
+            ok: boolean;
+        };
         ConfigOutputBody: {
             apiUrl: string;
             dashboardUrl: string;
             version: string;
+        };
+        Connection: {
+            config: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            credentialExpiresAt?: string;
+            /** Format: int64 */
+            destinationCount: number;
+            enabled: boolean;
+            /** Format: int32 */
+            healthIntervalSeconds: number;
+            /** Format: int64 */
+            heldCount: number;
+            id: string;
+            /** @enum {string} */
+            kind: "smtp" | "graph" | "discord" | "whatsapp";
+            /** Format: date-time */
+            lastCheckAt?: string;
+            /** Format: date-time */
+            lastHealthyAt?: string;
+            name: string;
+            notifyOnStatus: boolean;
+            /** Format: date-time */
+            secretSetAt?: string;
+            /** @enum {string} */
+            status: "unknown" | "pending_link" | "healthy" | "degraded" | "disconnected" | "needs_action" | "disabled";
+            /** Format: date-time */
+            statusChangedAt: string;
+            statusReason: string;
+            waJid?: string;
+        };
+        ConnectionInput: {
+            config?: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            credentialExpiresAt?: string;
+            /** @enum {string} */
+            kind: "smtp" | "graph" | "discord" | "whatsapp";
+            name: string;
+            /** @description Write-only */
+            secret?: {
+                [key: string]: unknown;
+            };
+        };
+        ConnectionPatch: {
+            clearCredentialExpiry?: boolean;
+            config?: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            credentialExpiresAt?: string;
+            enabled?: boolean;
+            /** Format: int32 */
+            healthIntervalSeconds?: number;
+            name?: string;
+            notifyOnStatus?: boolean;
+            /** @description Replaces the stored secret; fields left empty keep their old value */
+            secret?: {
+                [key: string]: unknown;
+            };
         };
         CookieOutputBody: {
             stage: string;
@@ -282,6 +723,78 @@ export interface components {
             description?: string;
             name: string;
             slug?: string;
+        };
+        DeliveryInfo: {
+            channel: string;
+            destination: string;
+            id: string;
+            note?: string;
+            status: string;
+        };
+        DeliveryOut: {
+            /** Format: int32 */
+            attempts: number;
+            connectionId: string;
+            connectionKind: string;
+            connectionName: string;
+            /** Format: date-time */
+            createdAt: string;
+            destinationId?: string;
+            destinationName: string;
+            destinationSlug: string;
+            digestId?: string;
+            /** Format: date-time */
+            heldSince?: string;
+            id: string;
+            isDigest: boolean;
+            lastError: string;
+            providerMessageId?: string;
+            /** Format: date-time */
+            sentAt?: string;
+            /** @enum {string} */
+            status: "pending" | "sending" | "held" | "sent" | "failed" | "expired" | "suppressed" | "cancelled";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        Destination: {
+            connectionId: string;
+            connectionKind: string;
+            connectionName: string;
+            connectionStatus: string;
+            /** Format: date-time */
+            createdAt: string;
+            enabled: boolean;
+            id: string;
+            isDefault: boolean;
+            /** @enum {string} */
+            minLevel: "info" | "warning" | "critical";
+            name: string;
+            slug: string;
+            target: {
+                [key: string]: unknown;
+            };
+        };
+        DestinationInput: {
+            connectionId: string;
+            isDefault: boolean;
+            /** @enum {string} */
+            minLevel?: "info" | "warning" | "critical";
+            name: string;
+            slug?: string;
+            target?: {
+                [key: string]: unknown;
+            };
+        };
+        DestinationPatch: {
+            enabled?: boolean;
+            isDefault?: boolean;
+            /** @enum {string} */
+            minLevel?: "info" | "warning" | "critical";
+            name?: string;
+            slug?: string;
+            target?: {
+                [key: string]: unknown;
+            };
         };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
@@ -324,6 +837,25 @@ export interface components {
              */
             type: string;
         };
+        Held: {
+            alertId: string;
+            destination: string;
+            /** Format: date-time */
+            heldSince: string;
+            id: string;
+            lastError: string;
+            level: string;
+            message: string;
+            project: string;
+            subject: string;
+        };
+        IngestResult: {
+            alertId: string;
+            /** Format: int32 */
+            count?: number;
+            deduplicated: boolean;
+            deliveries?: components["schemas"]["DeliveryInfo"][];
+        };
         KeyInBody: {
             name: string;
         };
@@ -339,6 +871,18 @@ export interface components {
             prefix: string;
             /** Format: date-time */
             revokedAt?: string;
+        };
+        LinkedDest: {
+            id: string;
+            name: string;
+            projectName: string;
+            projectSlug: string;
+            slug: string;
+            target: unknown;
+        };
+        ListOutBody: {
+            items: components["schemas"]["AlertSummary"][];
+            nextCursor?: string;
         };
         LoginInputBody: {
             /** Format: email */
@@ -410,6 +954,38 @@ export interface components {
             /** Format: int32 */
             retentionDays?: number;
         };
+        ReleaseResult: {
+            /** Format: int64 */
+            digested: number;
+            /** Format: int64 */
+            digests: number;
+            /** Format: int64 */
+            expired: number;
+            /** Format: int64 */
+            released: number;
+        };
+        "Reorder-rulesRequest": {
+            ids: string[];
+        };
+        Rule: {
+            destinationIds: string[];
+            enabled: boolean;
+            id: string;
+            matchLevels: string[];
+            matchTags: string[];
+            name: string;
+            /** Format: int32 */
+            priority: number;
+            stop: boolean;
+        };
+        RuleInput: {
+            destinationIds: string[];
+            enabled: boolean;
+            matchLevels: string[];
+            matchTags: string[];
+            name: string;
+            stop: boolean;
+        };
         SessionInfo: {
             /** Format: date-time */
             createdAt: string;
@@ -426,6 +1002,32 @@ export interface components {
             password: string;
             setupToken: string;
         };
+        StatusEvent: {
+            /** Format: date-time */
+            at: string;
+            reason: string;
+            status: string;
+        };
+        Target: {
+            id: string;
+            kind: string;
+            name: string;
+            subtitle?: string;
+        };
+        TestInBody: {
+            /** @description Destination slugs; empty uses normal routing */
+            destinations?: string[];
+            /** @enum {string} */
+            format?: "text" | "markdown" | "html";
+            /** @enum {string} */
+            level: "info" | "warning" | "critical";
+            message: string;
+            metadata?: {
+                [key: string]: string;
+            };
+            subject?: string;
+            tags?: string[];
+        };
     };
     responses: never;
     parameters: never;
@@ -435,6 +1037,74 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "list-alerts": {
+        parameters: {
+            query?: {
+                /** @description Project ID or slug */
+                project?: string;
+                level?: "info" | "warning" | "critical" | "";
+                status?: "pending" | "sending" | "held" | "sent" | "failed" | "expired" | "suppressed" | "cancelled" | "";
+                q?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListOutBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-alert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "list-audit": {
         parameters: {
             query?: {
@@ -777,6 +1447,442 @@ export interface operations {
             };
         };
     };
+    "list-connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "test-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckResult"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "get-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "check-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connection"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "connection-destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedDest"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "connection-held": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Held"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "connection-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusEvent"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "release-held": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReleaseResult"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "connection-targets": {
+        parameters: {
+            query?: {
+                refresh?: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Target"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "cancel-delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "retry-delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     "list-projects": {
         parameters: {
             query?: never;
@@ -1024,6 +2130,350 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Destination"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-destination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Destination"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-destination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+                destId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-destination": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+                destId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DestinationPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Destination"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "list-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rule"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "create-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rule"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "reorder-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reorder-rulesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rule"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "update-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Rule"][];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "delete-rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+                ruleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    "send-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project ID or slug */
+                project: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestInBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestResult"];
+                };
             };
             /** @description Error */
             default: {

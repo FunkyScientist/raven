@@ -48,6 +48,16 @@ type DestinationPatch struct {
 	Enabled   *bool          `json:"enabled,omitempty"`
 }
 
+type DestRef struct {
+	Project string    `path:"project" doc:"Project ID or slug"`
+	DestID  uuid.UUID `path:"destId"`
+}
+
+type RuleRef struct {
+	Project string    `path:"project" doc:"Project ID or slug"`
+	RuleID  uuid.UUID `path:"ruleId"`
+}
+
 type Rule struct {
 	ID             uuid.UUID   `json:"id"`
 	Name           string      `json:"name"`
@@ -156,6 +166,9 @@ func (s *Server) registerDestinations(api huma.API) {
 			if slug == "" {
 				slug = slugify(b.Name)
 			}
+			if slug == "" {
+				slug = string(c.Kind) + "-" + strings.ReplaceAll(newID().String(), "-", "")[26:]
+			}
 			if !slugRE.MatchString(slug) {
 				return nil, huma.Error422UnprocessableEntity("Slug can only use lowercase letters, numbers and dashes")
 			}
@@ -177,13 +190,9 @@ func (s *Server) registerDestinations(api huma.API) {
 			return &struct{ Body Destination }{out}, err
 		})
 
-	type destRef struct {
-		ProjectRef
-		DestID uuid.UUID `path:"destId"`
-	}
 	huma.Register(api, secured(huma.Operation{OperationID: "update-destination", Method: "PATCH", Path: "/projects/{project}/destinations/{destId}", Tags: tags}),
 		func(ctx context.Context, in *struct {
-			destRef
+			DestRef
 			Body DestinationPatch
 		}) (*struct{ Body Destination }, error) {
 			p, err := s.project(ctx, in.Project)
@@ -230,7 +239,7 @@ func (s *Server) registerDestinations(api huma.API) {
 		})
 
 	huma.Register(api, secured(huma.Operation{OperationID: "delete-destination", Method: "DELETE", Path: "/projects/{project}/destinations/{destId}", Tags: tags, DefaultStatus: 204}),
-		func(ctx context.Context, in *destRef) (*Empty, error) {
+		func(ctx context.Context, in *DestRef) (*Empty, error) {
 			p, err := s.project(ctx, in.Project)
 			if err != nil {
 				return nil, err
@@ -352,13 +361,9 @@ func (s *Server) registerDestinations(api huma.API) {
 			return &struct{ Body []Rule }{out}, err
 		})
 
-	type ruleRef struct {
-		ProjectRef
-		RuleID uuid.UUID `path:"ruleId"`
-	}
 	huma.Register(api, secured(huma.Operation{OperationID: "update-rule", Method: "PUT", Path: "/projects/{project}/rules/{ruleId}", Tags: tags}),
 		func(ctx context.Context, in *struct {
-			ruleRef
+			RuleRef
 			Body RuleInput
 		}) (*struct{ Body []Rule }, error) {
 			p, err := s.project(ctx, in.Project)
@@ -377,7 +382,7 @@ func (s *Server) registerDestinations(api huma.API) {
 		})
 
 	huma.Register(api, secured(huma.Operation{OperationID: "delete-rule", Method: "DELETE", Path: "/projects/{project}/rules/{ruleId}", Tags: tags, DefaultStatus: 204}),
-		func(ctx context.Context, in *ruleRef) (*Empty, error) {
+		func(ctx context.Context, in *RuleRef) (*Empty, error) {
 			p, err := s.project(ctx, in.Project)
 			if err != nil {
 				return nil, err

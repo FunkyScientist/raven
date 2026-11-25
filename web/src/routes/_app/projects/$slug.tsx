@@ -6,6 +6,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { projectQuery } from "@/features/projects/queries";
 import { ApiKeysTab } from "@/features/projects/api-keys";
 import { SettingsTab } from "@/features/projects/settings";
+import { DestinationsTab } from "@/features/destinations/destinations-tab";
+import { SendTestTab } from "@/features/projects/send-test";
+import { ProjectAlertsTab } from "@/features/projects/alerts-tab";
+import { RoutingTab } from "@/features/destinations/routing-tab";
 import { cn } from "@/lib/utils";
 
 const tabs = [
@@ -73,9 +77,12 @@ function ProjectPage() {
         ))}
       </nav>
       <div className="animate-fade-in" key={tab}>
+        {tab === "destinations" && <DestinationsTab project={p} />}
+        {tab === "routing" && <RoutingTab project={p} />}
+        {tab === "alerts" && <ProjectAlertsTab project={p} />}
+        {tab === "test" && <SendTestTab project={p} />}
         {tab === "keys" && <ApiKeysTab project={p} />}
         {tab === "settings" && <SettingsTab project={p} />}
-        {tab !== "keys" && tab !== "settings" && <p className="text-[13px] text-fg-muted">Coming up next.</p>}
       </div>
     </Page>
   );

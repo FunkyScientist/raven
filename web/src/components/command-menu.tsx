@@ -5,6 +5,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, Bell, Boxes, CornerDownLeft, LayoutGrid, Plug, ScrollText, ShieldCheck } from "lucide-react";
 import { projectsQuery } from "@/features/projects/queries";
+import { connectionsQuery } from "@/features/connections/queries";
+import { KindIcon } from "@/features/connections/kinds";
 
 const listeners = new Set<() => void>();
 export function openCommandMenu() {
@@ -29,6 +31,7 @@ export function CommandMenu() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { data: projects } = useQuery({ ...projectsQuery, enabled: open });
+  const { data: connections } = useQuery({ ...connectionsQuery, enabled: open });
 
   useEffect(() => {
     const l = () => setOpen(true);
@@ -78,6 +81,15 @@ export function CommandMenu() {
                     <Command.Item key={p.id} value={`project ${p.name} ${p.slug}`} onSelect={() => go("/projects/$slug", { slug: p.slug })} className={item}>
                       <Boxes /> {p.name}
                       <span className="ml-auto font-mono text-[11px] text-fg-subtle">{p.slug}</span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+              {!!connections?.length && (
+                <Command.Group heading="Connections" className={group}>
+                  {connections.map((c) => (
+                    <Command.Item key={c.id} value={`connection ${c.name} ${c.kind}`} onSelect={() => go("/connections/$id", { id: c.id })} className={item}>
+                      <KindIcon kind={c.kind} /> {c.name}
                     </Command.Item>
                   ))}
                 </Command.Group>
