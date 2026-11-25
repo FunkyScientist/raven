@@ -50,7 +50,7 @@ func Run(ctx context.Context, cfg *config.Config, log *slog.Logger, version stri
 	}
 
 	a := &App{Cfg: cfg, Log: log, Pool: pool, Bus: events.New()}
-	a.Admin = admin.New(admin.Deps{Cfg: cfg, Log: log, Pool: pool, Bus: a.Bus})
+	a.Admin = admin.New(admin.Deps{Cfg: cfg, Log: log, Pool: pool, Bus: a.Bus, Version: version})
 	if err := a.Admin.EnsureSetupToken(ctx); err != nil {
 		return err
 	}

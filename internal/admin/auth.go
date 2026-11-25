@@ -307,14 +307,22 @@ func (s *Server) registerAuth(api huma.API) {
 		})
 
 	huma.Register(api, secured(huma.Operation{OperationID: "auth-revoke-other-sessions", Method: "DELETE", Path: "/auth/sessions", Tags: tags}),
-		func(ctx context.Context, _ *Empty) (*struct{ Body struct{ Revoked int64 `json:"revoked"` } }, error) {
+		func(ctx context.Context, _ *Empty) (*struct {
+			Body struct {
+				Revoked int64 `json:"revoked"`
+			}
+		}, error) {
 			sess := sessionFrom(ctx)
 			n, err := s.q.DeleteOtherSessions(ctx, gen.DeleteOtherSessionsParams{AdminID: sess.AdminID, ID: sess.ID})
 			if err != nil {
 				return nil, err
 			}
 			s.audit(ctx, "session.revoke_all", "admin", sess.AdminID.String(), map[string]any{"count": n})
-			out := &struct{ Body struct{ Revoked int64 `json:"revoked"` } }{}
+			out := &struct {
+				Body struct {
+					Revoked int64 `json:"revoked"`
+				}
+			}{}
 			out.Body.Revoked = n
 			return out, nil
 		})

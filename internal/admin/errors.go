@@ -8,6 +8,7 @@ import (
 
 // hide internal error details from API responses; log them instead.
 func init() {
+	huma.DefaultArrayNullable = false
 	orig := huma.NewError
 	huma.NewError = func(status int, msg string, errs ...error) huma.StatusError {
 		if status >= 500 {

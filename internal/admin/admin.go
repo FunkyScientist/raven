@@ -30,6 +30,8 @@ type Deps struct {
 	Log  *slog.Logger
 	Pool *pgxpool.Pool
 	Bus  *events.Bus
+
+	Version string
 }
 
 type Server struct {
@@ -101,6 +103,7 @@ func (s *Server) newAPI(r chi.Router) huma.API {
 	s.registerAuth(api)
 	s.registerProjects(api)
 	s.registerAudit(api)
+	s.registerSystem(api)
 	return api
 }
 
