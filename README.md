@@ -41,6 +41,8 @@ Other endpoints for an API key:
 - `GET /v1/alerts/{id}` shows where an alert went
 - `GET /v1/ping` checks the key
 
+Full API docs, with examples in curl, JavaScript, Python and Go and a live key checker, are served at `/docs` on the API address (e.g. `https://api.example.com/docs`). Share that link with an API key and people can integrate on their own.
+
 ## Clients
 
 Each one has no dependencies, doesn't throw or raise by default (failures are returned and logged), times out after 3 s, and retries once on network errors with the same idempotency key.

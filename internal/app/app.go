@@ -20,6 +20,7 @@ import (
 	"github.com/FunkyScientist/raven/internal/core"
 	"github.com/FunkyScientist/raven/internal/crypto"
 	"github.com/FunkyScientist/raven/internal/db"
+	"github.com/FunkyScientist/raven/internal/docs"
 	"github.com/FunkyScientist/raven/internal/events"
 	"github.com/FunkyScientist/raven/internal/httpx"
 	"github.com/FunkyScientist/raven/internal/pipeline"
@@ -151,6 +152,10 @@ func (a *App) apiRouter() http.Handler {
 	r.Use(middleware.RequestID, httpx.RealIP(a.Cfg.TrustedProxies), httpx.Logger(a.Log, "api"), countRequests("api"), middleware.Recoverer)
 	r.Get("/healthz", a.health)
 	a.API.Mount(r)
+	d := docs.Handler(a.Cfg.APIURL.String(), a.Admin.Version)
+	r.Handle("/docs", d)
+	r.Handle("/docs/static/*", d)
+	r.Get("/", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/docs", http.StatusFound) })
 	return r
 }
 

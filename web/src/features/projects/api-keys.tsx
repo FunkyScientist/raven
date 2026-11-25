@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { KeyRound, Plus } from "lucide-react";
+import { BookOpen, KeyRound, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Section, EmptyState } from "@/components/page";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ export function ApiKeysTab({ project }: { project: Project }) {
   const [creating, setCreating] = useState(false);
   const [revoke, setRevoke] = useState<APIKey | null>(null);
   const qc = useQueryClient();
+  const { apiUrl } = useConfig();
 
   const active = keys?.filter((k) => !k.revokedAt) ?? [];
   const revoked = keys?.filter((k) => k.revokedAt) ?? [];
@@ -28,9 +29,16 @@ export function ApiKeysTab({ project }: { project: Project }) {
       title="API keys"
       description="Apps use these to send alerts to this project. Keys are shown once when created."
       actions={
-        <Button variant="primary" onClick={() => setCreating(true)}>
-          <Plus /> Create key
-        </Button>
+        <>
+          <Button variant="ghost" asChild>
+            <a href={`${apiUrl}/docs`} target="_blank" rel="noreferrer">
+              <BookOpen /> API docs
+            </a>
+          </Button>
+          <Button variant="primary" onClick={() => setCreating(true)}>
+            <Plus /> Create key
+          </Button>
+        </>
       }
     >
       {keys && keys.length === 0 ? (
@@ -123,12 +131,12 @@ function CreateKeyDialog({ project, open, onOpenChange }: { project: Project; op
           <div className="space-y-4">
             <CopyField value={key} className="border-accent/30 bg-accent-soft" />
             <div className="space-y-1.5">
-              <div className="text-xs text-fg-subtle">Send an alert</div>
-              <CodeBlock code={curl} />
+              <div className="text-xs text-fg-subtle">API docs: share this link with the key</div>
+              <CopyField value={`${apiUrl}/docs`} mono={false} />
             </div>
             <div className="space-y-1.5">
-              <div className="text-xs text-fg-subtle">See which channels and destinations this key can use</div>
-              <CodeBlock code={`curl ${apiUrl}/v1/destinations -H "Authorization: Bearer ${key}"`} />
+              <div className="text-xs text-fg-subtle">Send an alert</div>
+              <CodeBlock code={curl} />
             </div>
             <DialogFooter>
               <Button variant="primary" onClick={() => close(false)}>

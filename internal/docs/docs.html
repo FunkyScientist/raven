@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0a">
+<title>Raven API</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Cpath d='M9 22.5 16 8l7 14.5-7-3.6-7 3.6Z' fill='%23c4f04d'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Geist"; src: url("/docs/static/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/docs/static/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #0d0d0d; --surface: #141414; --surface-2: #1b1b1b; --surface-3: #242424;
+  --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.14);
+  --fg: #f5f5f5; --muted: #a3a3a3; --subtle: #737373;
+  --accent: #c4f04d; --accent-fg: #1f2a07; --accent-soft: rgba(196,240,77,.1);
+  --ok: #8fdc5a; --warn: #e6b84a; --danger: #f06a6a; --info: #6ea8ef;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.65 "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent); color: var(--accent-fg); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre, kbd { font-family: var(--mono); }
+:not(pre) > code { font-size: 12.5px; padding: 1px 5px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); color: var(--fg); white-space: nowrap; }
+
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+aside { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 20px 28px 28px; border-right: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -.01em; margin-bottom: 28px; }
+.brand svg { width: 22px; height: 22px; }
+.brand span { color: var(--subtle); font-weight: 400; }
+nav .group { margin: 18px 0 6px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--subtle); }
+nav a { display: flex; align-items: center; gap: 8px; padding: 4px 10px; margin: 0 -10px; border-radius: 6px; color: var(--muted); font-size: 13px; }
+nav a:hover { color: var(--fg); background: var(--surface-2); text-decoration: none; }
+nav a.active { color: var(--fg); background: var(--surface-2); }
+.verb { font: 500 10px/1 var(--mono); padding: 3px 5px; border-radius: 4px; }
+.verb.post { color: var(--accent); background: var(--accent-soft); }
+.verb.get { color: var(--info); background: rgba(110,168,239,.1); }
+
+main { padding: 48px 56px 120px; min-width: 0; }
+.hero h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -.025em; }
+.hero p { margin: 0; color: var(--muted); max-width: 560px; font-size: 15px; }
+.base { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; padding: 6px 6px 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font: 13px var(--mono); }
+.base small { font: 11px "Geist", sans-serif; color: var(--subtle); text-transform: uppercase; letter-spacing: .06em; }
+
+section { margin-top: 64px; }
+h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+h2 .verb { font-size: 11px; padding: 4px 7px; }
+h2 code { font-size: 15px !important; background: none !important; border: 0 !important; padding: 0 !important; }
+h3 { margin: 32px 0 8px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+p, li { color: #d4d4d4; }
+.lead { color: var(--muted); margin: 0 0 20px; }
+ul { padding-left: 20px; } li { margin: 4px 0; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 64px 0 0; }
+
+.card { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.note { padding: 12px 14px; border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 13px; margin: 16px 0; }
+.note strong { color: var(--fg); font-weight: 500; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; overflow-x: auto; }
+th { text-align: left; font-weight: 500; color: var(--subtle); font-size: 12px; background: var(--surface); padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; color: #d4d4d4; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; }
+td .type { display: block; color: var(--subtle); font: 11.5px var(--mono); margin-top: 2px; }
+.req { color: var(--accent); font: 11px "Geist", sans-serif; margin-left: 6px; }
+
+.code { position: relative; border: 1px solid var(--border); border-radius: 10px; background: #0a0a0a; margin: 14px 0; overflow: hidden; }
+.code .bar { display: flex; align-items: center; gap: 2px; padding: 6px 6px 0; border-bottom: 1px solid var(--border); background: var(--surface); }
+.code .bar .title { padding: 6px 8px 9px; font-size: 12px; color: var(--subtle); }
+.tab { border: 0; background: none; color: var(--subtle); font: 12px "Geist", sans-serif; padding: 6px 10px 9px; cursor: pointer; position: relative; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected="true"] { color: var(--fg); }
+.tab[aria-selected="true"]::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 1px; background: var(--accent); }
+pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.6; color: #d4d4d4; }
+pre[hidden] { display: none; }
+.copy { position: absolute; top: 6px; right: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); border-radius: 6px; font: 11px "Geist", sans-serif; padding: 4px 8px; cursor: pointer; }
+.copy:hover { color: var(--fg); border-color: var(--border-strong); }
+.code .bar + pre + .copy, .code .copy { top: 7px; }
+.k { color: #c4f04d; } .s { color: #e6c07b; } .c { color: #6b6b6b; } .n { color: #6ea8ef; }
+
+.try { padding: 18px; }
+.try form { display: flex; gap: 8px; flex-wrap: wrap; }
+.try input { flex: 1; min-width: 240px; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: 13px var(--mono); outline: none; }
+.try input:focus { border-color: rgba(196,240,77,.5); box-shadow: 0 0 0 3px rgba(196,240,77,.12); }
+button.primary { height: 38px; padding: 0 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-fg); font: 500 13px "Geist", sans-serif; cursor: pointer; }
+button.primary:hover { filter: brightness(1.05); }
+button.primary:disabled { opacity: .6; cursor: default; }
+#result { margin-top: 16px; }
+#result:empty { display: none; }
+.err { color: var(--danger); font-size: 13px; }
+.proj { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.proj strong { font-size: 15px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); font-size: 12px; color: var(--muted); margin: 0 6px 6px 0; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.dot.off { background: var(--warn); }
+.badge { font-size: 11px; color: var(--accent); }
+
+.levels { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.lv { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.lv i { width: 3px; height: 14px; border-radius: 2px; }
+
+@media (max-width: 900px) {
+  .layout { display: block; }
+  aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 20px; }
+  aside nav { display: none; }
+  .brand { margin: 0; }
+  main { padding: 32px 18px 80px; }
+  .hero h1 { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#242424"/><path d="M9 22.5 16 8l7 14.5-7-3.6-7 3.6Z" fill="#c4f04d"/></svg>
+    raven <span>API</span>
+  </div>
+  <nav id="toc">
+    <div class="group">Start</div>
+    <a href="#check">Check your key</a>
+    <a href="#auth">Authentication</a>
+    <a href="#quickstart">Quick start</a>
+    <div class="group">Endpoints</div>
+    <a href="#send"><span class="verb post">POST</span> /v1/alerts</a>
+    <a href="#destinations"><span class="verb get">GET</span> /v1/destinations</a>
+    <a href="#get-alert"><span class="verb get">GET</span> /v1/alerts/{id}</a>
+    <a href="#ping"><span class="verb get">GET</span> /v1/ping</a>
+    <div class="group">Guides</div>
+    <a href="#formatting">Formatting</a>
+    <a href="#attachments">Attachments</a>
+    <a href="#routing">Where alerts go</a>
+    <a href="#reliability">Retries &amp; duplicates</a>
+    <a href="#errors">Errors</a>
+    <a href="#clients">Client libraries</a>
+  </nav>
+</aside>
+
+<main>
+  <div class="hero">
+    <h1>Raven API</h1>
+    <p>Send alerts to WhatsApp, Discord and email with one HTTP call. You need an API key; the project it belongs to decides where alerts go.</p>
+    <div class="base"><small>Base URL</small> <span id="base" data-base="{{.BaseURL}}">{{.BaseURL}}</span> <button class="copy" style="position:static" data-copy="{{.BaseURL}}">Copy</button></div>
+  </div>
+
+  <section id="check">
+    <h2>Check your key</h2>
+    <p class="lead">Paste the key you were given to see the project, channels and destinations it can send to. The key stays in this browser and is only sent to this server.</p>
+    <div class="card try">
+      <form id="keyform" autocomplete="off">
+        <input id="key" type="password" placeholder="rvn_live_…" spellcheck="false" aria-label="API key">
+        <button class="primary" type="submit">Check</button>
+      </form>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="auth">
+    <h2>Authentication</h2>
+    <p class="lead">Send the key as a Bearer token on every request. <code>X-Raven-Key: &lt;key&gt;</code> works too.</p>
+    <div class="code"><pre>Authorization: Bearer rvn_live_7Kq2…</pre></div>
+    <p>Keys start with <code>rvn_live_</code> and belong to one project. Keep them server-side: anyone with the key can send alerts to the project's destinations. If a key leaks, ask the Raven admin to revoke it; requests with a revoked key get <code>401</code>.</p>
+  </section>
+
+  <section id="quickstart">
+    <h2>Quick start</h2>
+    <p class="lead">The smallest useful alert. It goes to the project's default destinations.</p>
+    <div class="code" data-tabs>
+      <div class="bar"><button class="tab" data-lang="curl">curl</button><button class="tab" data-lang="js">JavaScript</button><button class="tab" data-lang="python">Python</button><button class="tab" data-lang="go">Go</button></div>
+<pre data-lang="curl">curl -X POST {{.BaseURL}}/v1/alerts \
+  -H <span class="s">"Authorization: Bearer $RAVEN_KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"level":"warning","subject":"Disk 85%","message":"db-1 /var is at 85%"}'</span></pre>
+<pre data-lang="js"><span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">"{{.BaseURL}}/v1/alerts"</span>, {
+  method: <span class="s">"POST"</span>,
+  headers: {
+    Authorization: <span class="s">`Bearer ${process.env.RAVEN_KEY}`</span>,
+    <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span>,
+  },
+  body: JSON.stringify({ level: <span class="s">"warning"</span>, subject: <span class="s">"Disk 85%"</span>, message: <span class="s">"db-1 /var is at 85%"</span> }),
+});
+console.log(res.status, <span class="k">await</span> res.json()); <span class="c">// 202 { alertId, deliveries: [...] }</span></pre>
+<pre data-lang="python"><span class="k">import</span> os, requests
+
+r = requests.post(
+    <span class="s">"{{.BaseURL}}/v1/alerts"</span>,
+    headers={<span class="s">"Authorization"</span>: <span class="s">f"Bearer {os.environ['RAVEN_KEY']}"</span>},
+    json={<span class="s">"level"</span>: <span class="s">"warning"</span>, <span class="s">"subject"</span>: <span class="s">"Disk 85%"</span>, <span class="s">"message"</span>: <span class="s">"db-1 /var is at 85%"</span>},
+    timeout=<span class="n">3</span>,
+)
+print(r.status_code, r.json())  <span class="c"># 202 {"alertId": ..., "deliveries": [...]}</span></pre>
+<pre data-lang="go">body := strings.NewReader(<span class="s">`{"level":"warning","subject":"Disk 85%","message":"db-1 /var is at 85%"}`</span>)
+req, _ := http.NewRequest(<span class="s">"POST"</span>, <span class="s">"{{.BaseURL}}/v1/alerts"</span>, body)
+req.Header.Set(<span class="s">"Authorization"</span>, <span class="s">"Bearer "</span>+os.Getenv(<span class="s">"RAVEN_KEY"</span>))
+req.Header.Set(<span class="s">"Content-Type"</span>, <span class="s">"application/json"</span>)
+res, err := http.DefaultClient.Do(req) <span class="c">// 202 Accepted</span></pre>
+    </div>
+    <p>Raven stores and queues the alert before answering, then delivers it in the background, retrying if a platform is slow or down. A <code>202</code> means it's safely queued.</p>
+  </section>
+
+  <hr>
+
+  <section id="send">
+    <h2><span class="verb post">POST</span> <code>/v1/alerts</code></h2>
+    <p class="lead">Send an alert. Only <code>message</code> is required.</p>
+    <div class="table"><table>
+      <thead><tr><th>Field</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>message</code><span class="req">required</span><span class="type">string</span></td><td>The alert body, up to 64 KB.</td></tr>
+        <tr><td><code>level</code><span class="type">string</span></td><td><code>info</code> (default), <code>warning</code> or <code>critical</code>. Shown as a color and an emoji, and used by routing.</td></tr>
+        <tr><td><code>subject</code><span class="type">string</span></td><td>Short title: the email subject, the bold first line in chat apps. Up to 300 characters.</td></tr>
+        <tr><td><code>format</code><span class="type">string</span></td><td><code>text</code>, <code>markdown</code> or <code>html</code>. Defaults to the project's setting. See <a href="#formatting">Formatting</a>.</td></tr>
+        <tr><td><code>tags</code><span class="type">string[]</span></td><td>Labels like <code>payments</code>. The project's routing rules can send tagged alerts to different places. Up to 20.</td></tr>
+        <tr><td><code>metadata</code><span class="type">object</span></td><td>Key/value pairs shown as fields under the message, e.g. <code>{"env":"prod","orderId":"A-1029"}</code>.</td></tr>
+        <tr><td><code>destinations</code><span class="type">string[]</span></td><td>Send only to these destination slugs, skipping routing. Get the slugs from <a href="#destinations">/v1/destinations</a>.</td></tr>
+        <tr><td><code>channels</code><span class="type">string[]</span></td><td>Keep only destinations on these channels: <code>email</code>, <code>discord</code>, <code>whatsapp</code>.</td></tr>
+        <tr><td><code>attachments</code><span class="type">object[]</span></td><td>Files to include. See <a href="#attachments">Attachments</a>.</td></tr>
+        <tr><td><code>dedupeKey</code><span class="type">string</span></td><td>Repeats with the same key inside the project's dedupe window are counted instead of sent. See <a href="#reliability">Retries &amp; duplicates</a>.</td></tr>
+        <tr><td><code>expiresIn</code><span class="type">string</span></td><td>Drop the alert if it can't be delivered within this time, e.g. <code>30m</code>, <code>2h</code>, <code>1d</code>. Overrides the project default.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Full example</h3>
+    <div class="code" data-tabs>
+      <div class="bar"><button class="tab" data-lang="curl">curl</button><button class="tab" data-lang="js">JavaScript</button><button class="tab" data-lang="python">Python</button><button class="tab" data-lang="go">Go</button></div>
+<pre data-lang="curl">curl -X POST {{.BaseURL}}/v1/alerts \
+  -H <span class="s">"Authorization: Bearer $RAVEN_KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -H <span class="s">"Idempotency-Key: 6f1c2b9e-3d1a-4c55-9f0e-2a7b8c9d0e11"</span> \
+  -d <span class="s">'{
+    "level": "critical",
+    "subject": "Payment sync failed",
+    "message": "Stripe webhook returned **500** for 3 attempts.",
+    "format": "markdown",
+    "tags": ["payments", "stripe"],
+    "metadata": { "env": "prod", "orderId": "A-1029" },
+    "dedupeKey": "stripe-sync",
+    "expiresIn": "2h"
+  }'</span></pre>
+<pre data-lang="js"><span class="k">await</span> fetch(<span class="s">"{{.BaseURL}}/v1/alerts"</span>, {
+  method: <span class="s">"POST"</span>,
+  headers: {
+    Authorization: <span class="s">`Bearer ${process.env.RAVEN_KEY}`</span>,
+    <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span>,
+    <span class="s">"Idempotency-Key"</span>: crypto.randomUUID(),
+  },
+  body: JSON.stringify({
+    level: <span class="s">"critical"</span>,
+    subject: <span class="s">"Payment sync failed"</span>,
+    message: <span class="s">"Stripe webhook returned **500** for 3 attempts."</span>,
+    format: <span class="s">"markdown"</span>,
+    tags: [<span class="s">"payments"</span>, <span class="s">"stripe"</span>],
+    metadata: { env: <span class="s">"prod"</span>, orderId: <span class="s">"A-1029"</span> },
+    dedupeKey: <span class="s">"stripe-sync"</span>,
+    expiresIn: <span class="s">"2h"</span>,
+  }),
+});</pre>
+<pre data-lang="python"><span class="k">import</span> os, uuid, requests
+
+requests.post(
+    <span class="s">"{{.BaseURL}}/v1/alerts"</span>,
+    headers={
+        <span class="s">"Authorization"</span>: <span class="s">f"Bearer {os.environ['RAVEN_KEY']}"</span>,
+        <span class="s">"Idempotency-Key"</span>: str(uuid.uuid4()),
+    },
+    json={
+        <span class="s">"level"</span>: <span class="s">"critical"</span>,
+        <span class="s">"subject"</span>: <span class="s">"Payment sync failed"</span>,
+        <span class="s">"message"</span>: <span class="s">"Stripe webhook returned **500** for 3 attempts."</span>,
+        <span class="s">"format"</span>: <span class="s">"markdown"</span>,
+        <span class="s">"tags"</span>: [<span class="s">"payments"</span>, <span class="s">"stripe"</span>],
+        <span class="s">"metadata"</span>: {<span class="s">"env"</span>: <span class="s">"prod"</span>, <span class="s">"orderId"</span>: <span class="s">"A-1029"</span>},
+        <span class="s">"dedupeKey"</span>: <span class="s">"stripe-sync"</span>,
+        <span class="s">"expiresIn"</span>: <span class="s">"2h"</span>,
+    },
+    timeout=<span class="n">3</span>,
+)</pre>
+<pre data-lang="go">payload, _ := json.Marshal(<span class="k">map</span>[<span class="k">string</span>]any{
+	<span class="s">"level"</span>:     <span class="s">"critical"</span>,
+	<span class="s">"subject"</span>:   <span class="s">"Payment sync failed"</span>,
+	<span class="s">"message"</span>:   <span class="s">"Stripe webhook returned **500** for 3 attempts."</span>,
+	<span class="s">"format"</span>:    <span class="s">"markdown"</span>,
+	<span class="s">"tags"</span>:      []<span class="k">string</span>{<span class="s">"payments"</span>, <span class="s">"stripe"</span>},
+	<span class="s">"metadata"</span>:  <span class="k">map</span>[<span class="k">string</span>]any{<span class="s">"env"</span>: <span class="s">"prod"</span>, <span class="s">"orderId"</span>: <span class="s">"A-1029"</span>},
+	<span class="s">"dedupeKey"</span>: <span class="s">"stripe-sync"</span>,
+	<span class="s">"expiresIn"</span>: <span class="s">"2h"</span>,
+})
+req, _ := http.NewRequest(<span class="s">"POST"</span>, <span class="s">"{{.BaseURL}}/v1/alerts"</span>, bytes.NewReader(payload))
+req.Header.Set(<span class="s">"Authorization"</span>, <span class="s">"Bearer "</span>+os.Getenv(<span class="s">"RAVEN_KEY"</span>))
+req.Header.Set(<span class="s">"Content-Type"</span>, <span class="s">"application/json"</span>)
+req.Header.Set(<span class="s">"Idempotency-Key"</span>, uuid.NewString())
+res, err := http.DefaultClient.Do(req)</pre>
+    </div>
+
+    <h3>Response</h3>
+    <p><code>202 Accepted</code>, with one entry per destination. <code>status</code> is <code>pending</code> (queued) or <code>held</code> (that platform is down; it'll be sent when it reconnects).</p>
+    <div class="code"><div class="bar"><span class="title">202 Accepted</span></div><pre>{
+  <span class="s">"alertId"</span>: <span class="s">"0193b1e2-6e1d-7c45-9a0b-3c4d5e6f7a8b"</span>,
+  <span class="s">"deduplicated"</span>: <span class="k">false</span>,
+  <span class="s">"deliveries"</span>: [
+    { <span class="s">"id"</span>: <span class="s">"…"</span>, <span class="s">"destination"</span>: <span class="s">"ops-group"</span>, <span class="s">"channel"</span>: <span class="s">"whatsapp"</span>, <span class="s">"status"</span>: <span class="s">"pending"</span> },
+    { <span class="s">"id"</span>: <span class="s">"…"</span>, <span class="s">"destination"</span>: <span class="s">"oncall-email"</span>, <span class="s">"channel"</span>: <span class="s">"email"</span>, <span class="s">"status"</span>: <span class="s">"held"</span>,
+      <span class="s">"note"</span>: <span class="s">"connection disconnected; will send on reconnect"</span> }
+  ]
+}</pre></div>
+    <p>If the alert was a repeat inside the dedupe window you get <code>200 OK</code> instead, and nothing is sent:</p>
+    <div class="code"><div class="bar"><span class="title">200 OK</span></div><pre>{ <span class="s">"alertId"</span>: <span class="s">"&lt;the original alert&gt;"</span>, <span class="s">"deduplicated"</span>: <span class="k">true</span>, <span class="s">"count"</span>: <span class="n">14</span> }</pre></div>
+  </section>
+
+  <section id="destinations">
+    <h2><span class="verb get">GET</span> <code>/v1/destinations</code></h2>
+    <p class="lead">What this key can send to: the project, each channel, and every destination with its slug and live status.</p>
+    <div class="code"><pre>curl {{.BaseURL}}/v1/destinations -H <span class="s">"Authorization: Bearer $RAVEN_KEY"</span></pre></div>
+    <div class="code"><div class="bar"><span class="title">200 OK</span></div><pre>{
+  <span class="s">"project"</span>: { <span class="s">"slug"</span>: <span class="s">"shop-portal"</span>, <span class="s">"name"</span>: <span class="s">"Shop Portal"</span>, <span class="s">"enabled"</span>: <span class="k">true</span>, <span class="s">"defaultFormat"</span>: <span class="s">"markdown"</span> },
+  <span class="s">"channels"</span>: [
+    { <span class="s">"channel"</span>: <span class="s">"whatsapp"</span>, <span class="s">"available"</span>: <span class="k">true</span>, <span class="s">"destinations"</span>: [<span class="s">"ops-group"</span>] },
+    { <span class="s">"channel"</span>: <span class="s">"email"</span>, <span class="s">"available"</span>: <span class="k">true</span>, <span class="s">"destinations"</span>: [<span class="s">"oncall-email"</span>] }
+  ],
+  <span class="s">"destinations"</span>: [
+    { <span class="s">"slug"</span>: <span class="s">"ops-group"</span>, <span class="s">"name"</span>: <span class="s">"Ops group"</span>, <span class="s">"channel"</span>: <span class="s">"whatsapp"</span>, <span class="s">"provider"</span>: <span class="s">"whatsapp"</span>,
+      <span class="s">"isDefault"</span>: <span class="k">true</span>, <span class="s">"minLevel"</span>: <span class="s">"info"</span>, <span class="s">"status"</span>: <span class="s">"healthy"</span>, <span class="s">"available"</span>: <span class="k">true</span> }
+  ]
+}</pre></div>
+    <ul>
+      <li><code>isDefault</code>: gets alerts that don't name destinations (unless routing rules apply).</li>
+      <li><code>minLevel</code>: default deliveries below this level are skipped for this destination.</li>
+      <li><code>available</code> is <code>false</code> while the platform is down. You can still send: those alerts are held and delivered when it reconnects.</li>
+    </ul>
+  </section>
+
+  <section id="get-alert">
+    <h2><span class="verb get">GET</span> <code>/v1/alerts/{id}</code></h2>
+    <p class="lead">Where an alert went. Only alerts from this key's project are visible.</p>
+    <div class="code"><pre>curl {{.BaseURL}}/v1/alerts/0193b1e2-6e1d-7c45-9a0b-3c4d5e6f7a8b -H <span class="s">"Authorization: Bearer $RAVEN_KEY"</span></pre></div>
+    <div class="code"><div class="bar"><span class="title">200 OK</span></div><pre>{
+  <span class="s">"id"</span>: <span class="s">"0193b1e2-…"</span>, <span class="s">"level"</span>: <span class="s">"critical"</span>, <span class="s">"subject"</span>: <span class="s">"Payment sync failed"</span>, <span class="s">"createdAt"</span>: <span class="s">"2026-11-25T14:02:11Z"</span>,
+  <span class="s">"deliveries"</span>: [
+    { <span class="s">"destination"</span>: <span class="s">"ops-group"</span>, <span class="s">"channel"</span>: <span class="s">"whatsapp"</span>, <span class="s">"status"</span>: <span class="s">"sent"</span>, <span class="s">"attempts"</span>: <span class="n">1</span>, <span class="s">"sentAt"</span>: <span class="s">"2026-11-25T14:02:13Z"</span> },
+    { <span class="s">"destination"</span>: <span class="s">"oncall-email"</span>, <span class="s">"channel"</span>: <span class="s">"email"</span>, <span class="s">"status"</span>: <span class="s">"failed"</span>, <span class="s">"attempts"</span>: <span class="n">8</span>, <span class="s">"error"</span>: <span class="s">"…"</span> }
+  ]
+}</pre></div>
+    <p>Delivery <code>status</code>: <code>pending</code>, <code>sending</code>, <code>held</code>, <code>sent</code>, <code>failed</code>, <code>expired</code>, <code>suppressed</code> (folded into a digest) or <code>cancelled</code>.</p>
+  </section>
+
+  <section id="ping">
+    <h2><span class="verb get">GET</span> <code>/v1/ping</code></h2>
+    <p class="lead">Checks a key. Handy in a health check or CI.</p>
+    <div class="code"><pre>curl {{.BaseURL}}/v1/ping -H <span class="s">"Authorization: Bearer $RAVEN_KEY"</span>
+<span class="c"># {"ok": true, "project": "shop-portal"}</span></pre></div>
+  </section>
+
+  <hr>
+
+  <section id="formatting">
+    <h2>Formatting</h2>
+    <p class="lead">With <code>"format": "markdown"</code>, the same message looks right in every channel.</p>
+    <div class="table"><table>
+      <thead><tr><th>Write</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td><code>**bold**</code></td><td><strong>bold</strong></td></tr>
+        <tr><td><code>*italic*</code></td><td><em>italic</em></td></tr>
+        <tr><td><code>~~strikethrough~~</code></td><td><s>strikethrough</s></td></tr>
+        <tr><td><code>`inline code`</code></td><td><code>inline code</code></td></tr>
+        <tr><td><code>```</code> … <code>```</code></td><td>Code block</td></tr>
+        <tr><td><code>&gt; quote</code></td><td>Quote</td></tr>
+        <tr><td><code>- item</code> / <code>1. item</code></td><td>Lists</td></tr>
+        <tr><td><code>[text](https://…)</code></td><td>Link (shown as <code>text (url)</code> in WhatsApp)</td></tr>
+      </tbody>
+    </table></div>
+    <p>Line breaks are kept as written. Discord shows Markdown natively, WhatsApp gets its own formatting, and email gets a styled HTML version plus a plain-text copy. <code>html</code> is sanitized for email and converted to Markdown for chat apps; <code>text</code> is sent as is.</p>
+    <div class="levels">
+      <span class="lv"><i style="background:#4f8ff7"></i>info 🔵</span>
+      <span class="lv"><i style="background:#c4870e"></i>warning 🟠</span>
+      <span class="lv"><i style="background:#e2456b"></i>critical 🔴</span>
+    </div>
+    <p>Every message ends with a small footer: project, time (UTC) and a short alert ID, so you can find it later.</p>
+  </section>
+
+  <section id="attachments">
+    <h2>Attachments</h2>
+    <p class="lead">Up to 10 files, 10 MB each and 25 MB per alert by default.</p>
+    <h3>Inline (base64)</h3>
+    <div class="code"><pre><span class="s">"attachments"</span>: [
+  { <span class="s">"filename"</span>: <span class="s">"failed-orders.csv"</span>, <span class="s">"contentType"</span>: <span class="s">"text/csv"</span>, <span class="s">"contentBase64"</span>: <span class="s">"b3JkZXJfaWQsYW1vdW50Ci4uLg=="</span> }
+]</pre></div>
+    <h3>By URL</h3>
+    <p>Raven downloads the file when the alert arrives. The URL must be public: addresses on private networks are refused, and a broken URL fails the request with <code>422</code>.</p>
+    <div class="code"><pre><span class="s">"attachments"</span>: [ { <span class="s">"url"</span>: <span class="s">"https://files.example.com/report.pdf"</span>, <span class="s">"filename"</span>: <span class="s">"report.pdf"</span> } ]</pre></div>
+    <h3>Multipart upload</h3>
+    <p>Easier for big files: send the JSON (without <code>attachments</code>) in a <code>payload</code> field and each file as a <code>file</code> part.</p>
+    <div class="code"><pre>curl -X POST {{.BaseURL}}/v1/alerts \
+  -H <span class="s">"Authorization: Bearer $RAVEN_KEY"</span> \
+  -F <span class="s">'payload={"level":"critical","subject":"Nightly export failed","message":"Log attached."}'</span> \
+  -F <span class="s">"file=@export.log"</span> \
+  -F <span class="s">"file=@screenshot.png;type=image/png"</span></pre></div>
+    <p>Images show inline on WhatsApp and Discord; other files arrive as documents. If a file is too big for a platform, the message still goes out with a note saying the file was left off.</p>
+  </section>
+
+  <section id="routing">
+    <h2>Where alerts go</h2>
+    <p class="lead">Destinations are set up in the Raven dashboard. Your request can narrow them down.</p>
+    <ol>
+      <li>If you pass <code>destinations</code>, exactly those are used. An unknown or disabled slug returns <code>422</code>.</li>
+      <li>Otherwise the project's routing rules run, matching on <code>level</code> and <code>tags</code>.</li>
+      <li>If no rule matches, the project's default destinations are used.</li>
+      <li><code>channels</code>, if given, then keeps only those channels, and each destination's minimum level applies.</li>
+    </ol>
+    <p>If nothing is left you get <code>422 no_destinations</code>.</p>
+  </section>
+
+  <section id="reliability">
+    <h2>Retries &amp; duplicates</h2>
+    <ul>
+      <li><strong>Idempotency.</strong> Send an <code>Idempotency-Key</code> header (a UUID) and retry with the same key if a request times out. Raven returns the original alert instead of creating a second one.</li>
+      <li><strong>Dedupe.</strong> Alerts with the same <code>dedupeKey</code> inside the project's window (10 minutes by default) are counted, not sent. Use it for things that fire in loops: <code>"dedupeKey": "db-1-disk"</code>.</li>
+      <li><strong>Delivery retries.</strong> Raven retries failed sends with backoff, up to 8 attempts. If a platform is down, alerts are held and sent when it's back; many held alerts become one summary message.</li>
+      <li><strong>Expiry.</strong> Held or retrying alerts older than <code>expiresIn</code> (or the project default) are dropped instead of arriving late.</li>
+      <li><strong>Rate limit.</strong> Each project has a per-minute limit (60 by default). Over it you get <code>429</code> with a <code>Retry-After</code> header.</li>
+    </ul>
+    <div class="note"><strong>Tip:</strong> don't let alerting break your app. Use a short timeout (2–3 s), don't wait for delivery, and log instead of crashing when Raven can't be reached. The client libraries below do all of this.</div>
+  </section>
+
+  <section id="errors">
+    <h2>Errors</h2>
+    <p class="lead">Errors return a JSON body with a machine-readable <code>code</code> and a human-readable <code>detail</code>.</p>
+    <div class="code"><div class="bar"><span class="title">422 Unprocessable Entity</span></div><pre>{ <span class="s">"status"</span>: <span class="n">422</span>, <span class="s">"code"</span>: <span class="s">"unknown_destination"</span>, <span class="s">"detail"</span>: <span class="s">"unknown or disabled destination: ops"</span>, <span class="s">"destinations"</span>: [<span class="s">"ops"</span>] }</pre></div>
+    <div class="table"><table>
+      <thead><tr><th>Status</th><th>When</th><th>Retry?</th></tr></thead>
+      <tbody>
+        <tr><td><code>400</code></td><td>Malformed JSON or an invalid field (<code>invalid_level</code>, <code>invalid_message</code>, …)</td><td>No, fix the request</td></tr>
+        <tr><td><code>401</code></td><td>Missing, invalid or revoked key</td><td>No</td></tr>
+        <tr><td><code>403</code></td><td>The project is paused</td><td>No</td></tr>
+        <tr><td><code>413</code></td><td>Body or attachments over the size limit</td><td>No</td></tr>
+        <tr><td><code>415</code></td><td>Not JSON or multipart</td><td>No</td></tr>
+        <tr><td><code>422</code></td><td>Nothing to send to, an unknown destination slug, or an attachment URL that couldn't be fetched</td><td>No</td></tr>
+        <tr><td><code>429</code></td><td>Project rate limit hit</td><td>After <code>Retry-After</code> seconds</td></tr>
+        <tr><td><code>5xx</code></td><td>Raven had a problem</td><td>Yes, with the same <code>Idempotency-Key</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="clients">
+    <h2>Client libraries</h2>
+    <p class="lead">Small, dependency-free clients that never throw by default, time out after 3 s, and retry safely. They live in the Raven repository under <code>clients/</code>; plain HTTP works just as well.</p>
+    <div class="code" data-tabs>
+      <div class="bar"><button class="tab" data-lang="js">TypeScript</button><button class="tab" data-lang="python">Python</button><button class="tab" data-lang="go">Go</button></div>
+<pre data-lang="js"><span class="k">import</span> { Raven } <span class="k">from</span> <span class="s">"@funkyscientist/raven-client"</span>; <span class="c">// clients/ts</span>
+
+<span class="k">const</span> raven = <span class="k">new</span> Raven({ url: <span class="s">"{{.BaseURL}}"</span>, key: process.env.RAVEN_KEY! });
+
+<span class="k">await</span> raven.critical(<span class="s">"Payment sync failed"</span>, <span class="s">"Stripe webhook 500 x3"</span>, {
+  tags: [<span class="s">"payments"</span>],
+  metadata: { orderId: <span class="s">"A-1029"</span> },
+  dedupeKey: <span class="s">"stripe-sync"</span>,
+});
+<span class="c">// resolves { ok: false, error } instead of throwing; pass { throwOnError: true } to throw</span></pre>
+<pre data-lang="python"><span class="k">from</span> raven_alerts <span class="k">import</span> Raven, attach_file  <span class="c"># clients/python</span>
+
+raven = Raven(<span class="s">"{{.BaseURL}}"</span>, os.environ[<span class="s">"RAVEN_KEY"</span>])
+
+raven.critical(<span class="s">"Payment sync failed"</span>, <span class="s">"Stripe webhook 500 x3"</span>,
+               tags=[<span class="s">"payments"</span>], metadata={<span class="s">"orderId"</span>: <span class="s">"A-1029"</span>},
+               attachments=[attach_file(<span class="s">"failed-orders.csv"</span>)])
+
+raven.send_async(<span class="s">"warning"</span>, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /var at 85%"</span>)  <span class="c"># fire and forget</span></pre>
+<pre data-lang="go"><span class="k">import</span> raven <span class="s">"github.com/FunkyScientist/raven/clients/go"</span>
+
+rv := raven.New(<span class="s">"{{.BaseURL}}"</span>, os.Getenv(<span class="s">"RAVEN_KEY"</span>))
+
+rv.Critical(ctx, <span class="s">"Payment sync failed"</span>, <span class="s">"Stripe webhook 500 x3"</span>,
+	raven.Tags(<span class="s">"payments"</span>), raven.Meta(<span class="s">"orderId"</span>, <span class="s">"A-1029"</span>), raven.Dedupe(<span class="s">"stripe-sync"</span>))
+
+rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /var at 85%"</span>) <span class="c">// fire and forget</span></pre>
+    </div>
+  </section>
+
+  <p style="margin-top:80px;color:var(--subtle);font-size:12px">Raven{{if .Version}} · {{.Version}}{{end}}</p>
+</main>
+</div>
+
+<script>
+(function () {
+  var base = document.getElementById("base").dataset.base;
+
+  // tabs: one language choice applies to every example, and is remembered
+  var store = { get: function () { try { return localStorage.getItem("raven-docs-lang"); } catch (e) { return null; } },
+                set: function (v) { try { localStorage.setItem("raven-docs-lang", v); } catch (e) {} } };
+  function selectLang(lang) {
+    document.querySelectorAll("[data-tabs]").forEach(function (box) {
+      var has = box.querySelector('pre[data-lang="' + lang + '"]');
+      var pick = has ? lang : box.querySelector("pre[data-lang]").dataset.lang;
+      box.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-selected", t.dataset.lang === pick); });
+      box.querySelectorAll("pre[data-lang]").forEach(function (p) { p.hidden = p.dataset.lang !== pick; });
+    });
+  }
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.addEventListener("click", function () { store.set(t.dataset.lang); selectLang(t.dataset.lang); });
+  });
+  selectLang(store.get() || "curl");
+
+  // copy buttons on every code block
+  document.querySelectorAll(".code").forEach(function (box) {
+    var b = document.createElement("button");
+    b.className = "copy"; b.textContent = "Copy"; b.type = "button";
+    b.addEventListener("click", function () {
+      var pre = Array.prototype.find.call(box.querySelectorAll("pre"), function (p) { return !p.hidden; });
+      copy(pre.innerText, b);
+    });
+    box.appendChild(b);
+  });
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () { copy(b.dataset.copy, b); });
+  });
+  function copy(text, btn) {
+    navigator.clipboard.writeText(text).then(function () {
+      var old = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = old; }, 1200);
+    });
+  }
+
+  // highlight the section in view
+  var links = {};
+  document.querySelectorAll("#toc a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting && links[e.target.id]) {
+          Object.keys(links).forEach(function (k) { links[k].classList.remove("active"); });
+          links[e.target.id].classList.add("active");
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    document.querySelectorAll("section[id]").forEach(function (s) { io.observe(s); });
+  }
+
+  // key checker
+  var form = document.getElementById("keyform"), input = document.getElementById("key"), out = document.getElementById("result");
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var key = input.value.trim();
+    if (!key) return;
+    var btn = form.querySelector("button"); btn.disabled = true; btn.textContent = "Checking…";
+    fetch(base + "/v1/destinations", { headers: { Authorization: "Bearer " + key } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); })
+      .then(function (r) {
+        if (!r.ok) { out.innerHTML = '<p class="err">' + esc(r.body.detail || ("Request failed (" + r.status + ")")) + "</p>"; return; }
+        var d = r.body, h = "";
+        h += '<div class="proj"><strong>' + esc(d.project.name) + "</strong><code>" + esc(d.project.slug) + "</code>" +
+             (d.project.enabled ? '<span class="badge">key works</span>' : '<span class="err">project is paused</span>') + "</div>";
+        if (!d.destinations.length) {
+          h += '<p class="err">This project has no destinations yet. Ask the Raven admin to add one.</p>';
+        } else {
+          h += "<div>" + d.channels.map(function (c) {
+            return '<span class="pill"><span class="dot' + (c.available ? "" : " off") + '"></span>' + esc(c.channel) + "</span>";
+          }).join("") + "</div>";
+          h += '<div class="table" style="margin-top:10px"><table><thead><tr><th>Slug</th><th>Name</th><th>Channel</th><th>Default</th><th>Status</th></tr></thead><tbody>' +
+            d.destinations.map(function (x) {
+              return "<tr><td><code>" + esc(x.slug) + "</code></td><td>" + esc(x.name) + "</td><td>" + esc(x.channel) +
+                "</td><td>" + (x.isDefault ? "yes" : "") + "</td><td>" + (x.available ? "up" : esc(x.status.replace("_", " ")) + " (held until back)") + "</td></tr>";
+            }).join("") + "</tbody></table></div>";
+        }
+        out.innerHTML = h;
+      })
+      .catch(function () { out.innerHTML = '<p class="err">Couldn\'t reach Raven.</p>'; })
+      .finally(function () { btn.disabled = false; btn.textContent = "Check"; });
+  });
+})();
+</script>
+</body>
+</html>
