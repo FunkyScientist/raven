@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "raven-alerts"
+version = "0.1.0"
+description = "Tiny client for the Raven alert API. Standard library only, never raises by default."
+requires-python = ">=3.9"
+license = { text = "MIT" }
+classifiers = ["Programming Language :: Python :: 3", "Topic :: System :: Monitoring"]
+
+[tool.setuptools]
+packages = ["raven_alerts"]
