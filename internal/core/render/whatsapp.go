@@ -1,6 +1,7 @@
 package render
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 
@@ -14,15 +15,27 @@ var (
 	mdHeading  = regexp.MustCompile(`(?m)^#{1,6}\s+(.+)$`)
 	mdLink     = regexp.MustCompile(`\[([^\]]+)\]\((\S+?)\)`)
 	mdBullet   = regexp.MustCompile(`(?m)^\s*[-*+]\s+`)
+	fenceLang  = regexp.MustCompile(`^[\w+-]+\n`)
+	inlineCode = regexp.MustCompile("`[^`\n]+`")
 	boldMarker = "\x00B\x00"
 )
 
+func codeMarker(n int) string { return fmt.Sprintf("\x00C%d\x00", n) }
+
 // WhatsAppMarkup converts common Markdown to WhatsApp formatting.
+// WhatsApp natively supports *bold*, _italic_, ~strike~, `code`, ```blocks```,
+// "> " quotes and "- " / "1. " lists.
 func WhatsAppMarkup(s string) string {
-	// protect fenced code blocks (``` works as-is in WhatsApp)
 	parts := strings.Split(s, "```")
+	for i := 1; i < len(parts); i += 2 {
+		parts[i] = fenceLang.ReplaceAllString(parts[i], "\n") // WhatsApp would print the language name
+	}
 	for i := 0; i < len(parts); i += 2 {
-		p := parts[i]
+		var codes []string
+		p := inlineCode.ReplaceAllStringFunc(parts[i], func(c string) string {
+			codes = append(codes, c)
+			return codeMarker(len(codes) - 1)
+		})
 		p = mdHeading.ReplaceAllString(p, boldMarker+"$1"+boldMarker)
 		p = mdBold.ReplaceAllStringFunc(p, func(m string) string {
 			sub := mdBold.FindStringSubmatch(m)
@@ -36,7 +49,11 @@ func WhatsAppMarkup(s string) string {
 		p = mdStrike.ReplaceAllString(p, "~$1~")
 		p = mdLink.ReplaceAllString(p, "$1 ($2)")
 		p = mdBullet.ReplaceAllString(p, "• ")
-		parts[i] = strings.ReplaceAll(p, boldMarker, "*")
+		p = strings.ReplaceAll(p, boldMarker, "*")
+		for n, c := range codes {
+			p = strings.Replace(p, codeMarker(n), c, 1)
+		}
+		parts[i] = p
 	}
 	return strings.Join(parts, "```")
 }
@@ -54,14 +71,11 @@ func WhatsAppText(m *core.Message, notes ...string) string {
 		b.WriteString(Emoji(m.Level) + " *" + title + "*\n\n")
 	}
 	body := m.Body
-	switch m.Format {
-	case core.Markdown:
+	switch {
+	case m.Format == core.Markdown || m.IsDigest:
 		body = WhatsAppMarkup(body)
-	case core.HTML:
-		body = BodyText(m)
-	}
-	if m.IsDigest {
-		body = WhatsAppMarkup(body)
+	case m.Format == core.HTML:
+		body = WhatsAppMarkup(HTMLToMarkdown(body))
 	}
 	if !(strings.TrimSpace(m.Subject) == "" && strings.HasPrefix(strings.TrimSpace(m.Body), title)) {
 		b.WriteString(strings.TrimSpace(body) + "\n")

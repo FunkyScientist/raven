@@ -167,14 +167,12 @@ type attachMeta struct {
 	Filename string `json:"filename"`
 }
 
-var tagRE = regexp.MustCompile(`<[^>]+>`)
-
+// body: Discord renders Markdown natively; HTML is converted to Markdown.
 func body(m *core.Message) string {
-	b := m.Body
 	if m.Format == core.HTML {
-		b = strings.TrimSpace(tagRE.ReplaceAllString(strings.ReplaceAll(b, "<br>", "\n"), ""))
+		return render.HTMLToMarkdown(m.Body)
 	}
-	return b
+	return m.Body
 }
 
 func build(c *core.Connection, d *core.Destination, m *core.Message) payload {

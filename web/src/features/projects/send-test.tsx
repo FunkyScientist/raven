@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Section } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/input";
+import { MarkdownEditor } from "@/components/markdown-editor";
 import { Segmented } from "@/components/ui/tabs";
 import { CodeBlock } from "@/components/copy";
 import { DeliveryBadge } from "@/components/status";
@@ -18,13 +19,15 @@ import { api, errorMessage, unwrap } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
 type Level = "info" | "warning" | "critical";
+type Format = "markdown" | "text" | "html";
 
 export function SendTestTab({ project }: { project: Project }) {
   const { apiUrl } = useConfig();
   const { data: dests } = useQuery(destinationsQuery(project.slug));
   const [level, setLevel] = useState<Level>("warning");
   const [subject, setSubject] = useState("Test alert from Raven");
-  const [message, setMessage] = useState("If you can read this, delivery works.");
+  const [format, setFormat] = useState<Format>("markdown");
+  const [message, setMessage] = useState("If you can read this, **delivery works**.");
   const [selected, setSelected] = useState<string[]>([]);
   const [alertId, setAlertId] = useState<string | null>(null);
 
@@ -33,14 +36,14 @@ export function SendTestTab({ project }: { project: Project }) {
       unwrap(
         api.POST("/projects/{project}/test", {
           params: { path: { project: project.slug } },
-          body: { level, subject, message, destinations: selected.length ? selected : undefined },
+          body: { level, subject, message, format, destinations: selected.length ? selected : undefined },
         }),
       ),
     onSuccess: (r) => setAlertId(r.alertId),
     onError: (e) => toast.error(errorMessage(e)),
   });
 
-  const body: Record<string, unknown> = { level, subject, message };
+  const body: Record<string, unknown> = { level, subject, message, format };
   if (selected.length) body.destinations = selected;
   const curl = `curl -X POST ${apiUrl}/v1/alerts \\
   -H "Authorization: Bearer $RAVEN_KEY" \\
@@ -71,8 +74,28 @@ export function SendTestTab({ project }: { project: Project }) {
           <Field label="Subject">
             <Input value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={300} />
           </Field>
-          <Field label="Message">
-            <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={3} required />
+          <Field
+            label={
+              <span className="flex items-center justify-between">
+                Message
+                <Segmented<Format>
+                  value={format}
+                  onChange={setFormat}
+                  options={[
+                    { value: "markdown", label: "Markdown" },
+                    { value: "text", label: "Plain" },
+                    { value: "html", label: "HTML" },
+                  ]}
+                />
+              </span>
+            }
+            hint={format === "markdown" ? "Bold, italics, code, quotes and lists show up in every channel." : format === "html" ? "Rendered in email; converted to Markdown for chat apps." : undefined}
+          >
+            {format === "markdown" ? (
+              <MarkdownEditor value={message} onChange={setMessage} rows={5} required />
+            ) : (
+              <Textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} required className="font-mono text-[12.5px]" />
+            )}
           </Field>
           <Field label="Send to" hint={selected.length ? undefined : "Nothing selected: normal routing (rules, then defaults)."}>
             <div className="flex flex-wrap gap-1.5">

@@ -72,7 +72,7 @@ export function EmptyState({
 
 export function Section({ title, description, actions, children, className }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("space-y-4", className)}>
+    <section className={cn("min-w-0 space-y-4", className)}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-0.5">
           <h2 className="text-[15px] font-medium tracking-tight">{title}</h2>

@@ -2,6 +2,7 @@
 package queue
 
 import (
+	"context"
 	"log/slog"
 	"math/rand/v2"
 	"time"
@@ -45,7 +46,7 @@ func New(o Options) (*Client, error) {
 
 	return river.NewClient(riverpgxv5.New(o.Pool), &river.Config{
 		Schema: db.RiverSchema,
-		Logger: o.Log.With("component", "river"),
+		Logger: slog.New(minLevel{o.Log.With("component", "river").Handler(), slog.LevelWarn}),
 		Queues: map[string]river.QueueConfig{
 			QueueMaintenance: {MaxWorkers: 4},
 			QueueDeliver:     {MaxWorkers: o.Workers},
@@ -76,3 +77,17 @@ func Backoff(attempt int) time.Duration {
 	j := time.Duration(rand.Int64N(int64(d)/5*2+1)) - d/5
 	return d + j
 }
+
+// minLevel drops records below a level (River logs routine job counts at info).
+type minLevel struct {
+	slog.Handler
+	min slog.Level
+}
+
+func (h minLevel) Enabled(ctx context.Context, l slog.Level) bool {
+	return l >= h.min && h.Handler.Enabled(ctx, l)
+}
+func (h minLevel) WithAttrs(a []slog.Attr) slog.Handler {
+	return minLevel{h.Handler.WithAttrs(a), h.min}
+}
+func (h minLevel) WithGroup(n string) slog.Handler { return minLevel{h.Handler.WithGroup(n), h.min} }

@@ -42,3 +42,21 @@ func TestTextsIncludeFooter(t *testing.T) {
 		t.Fatalf("html not sanitized: %s", h)
 	}
 }
+
+func TestFormattingAcrossChannels(t *testing.T) {
+	wa := WhatsAppMarkup("```go\nfmt.Println(\"**x**\")\n```\nuse `**raw**` and **bold**\n> quoted")
+	if !strings.Contains(wa, "```\nfmt.Println(\"**x**\")") || !strings.Contains(wa, "`**raw**`") || !strings.Contains(wa, "*bold*") || !strings.Contains(wa, "> quoted") {
+		t.Fatalf("whatsapp:\n%s", wa)
+	}
+	md := HTMLToMarkdown(`<p><b>Down</b> and <i>slow</i></p><blockquote>quote</blockquote><pre><code>x := 1</code></pre>`)
+	for _, want := range []string{"**Down**", "*slow*", "> quote", "```\nx := 1\n```"} {
+		if !strings.Contains(md, want) {
+			t.Fatalf("html→md missing %q:\n%s", want, md)
+		}
+	}
+	m := &core.Message{AlertID: uuid.New(), Format: core.Markdown, Body: "> q\n\n```\ncode\n```\n\n`inline`", CreatedAt: time.Now()}
+	h := string(BodyHTML(m))
+	if !strings.Contains(h, `<blockquote style=`) || !strings.Contains(h, `<pre style=`) || !strings.Contains(h, `<code style="padding`) {
+		t.Fatalf("email styles missing:\n%s", h)
+	}
+}

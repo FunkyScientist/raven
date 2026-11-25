@@ -25,15 +25,37 @@ func BodyHTML(m *core.Message) template.HTML {
 	case core.Markdown:
 		var buf bytes.Buffer
 		if err := md.Convert([]byte(m.Body), &buf); err == nil {
-			return template.HTML(sanitize.Sanitize(buf.String()))
+			return template.HTML(styleEmail(sanitize.Sanitize(buf.String())))
 		}
 	case core.HTML:
-		return template.HTML(sanitize.Sanitize(m.Body))
+		return template.HTML(styleEmail(sanitize.Sanitize(m.Body)))
 	}
 	return template.HTML(strings.ReplaceAll(html.EscapeString(m.Body), "\n", "<br>"))
 }
 
 var tagRE = regexp.MustCompile(`<[^>]+>`)
+
+// Email clients ignore most <style> blocks, so formatting gets inline styles.
+// This runs after sanitizing, so user input can't inject styles of its own.
+var (
+	preCodeRE   = regexp.MustCompile(`<pre><code[^>]*>`)
+	mono        = `font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;`
+	emailStyles = strings.NewReplacer(
+		"<blockquote>", `<blockquote style="margin:12px 0;padding:2px 0 2px 14px;border-left:3px solid #d4d4d8;color:#52525b;">`,
+		"<code>", `<code style="padding:1px 5px;border-radius:4px;background:#f4f4f5;color:#18181b;`+mono+`">`,
+		"<a ", `<a style="color:#4d7c0f;" `,
+		"<ul>", `<ul style="margin:8px 0;padding-left:22px;">`,
+		"<ol>", `<ol style="margin:8px 0;padding-left:22px;">`,
+		"<p>", `<p style="margin:0 0 10px;">`,
+		"<hr>", `<hr style="border:0;border-top:1px solid #e4e4e7;margin:16px 0;">`,
+	)
+)
+
+func styleEmail(h string) string {
+	// fenced blocks first: their <code> gets its own style, so the inline-code rule below won't match it
+	h = preCodeRE.ReplaceAllString(h, `<pre style="margin:12px 0;padding:12px 14px;border-radius:8px;background:#18181b;color:#e4e4e7;overflow-x:auto;line-height:1.5;"><code style="`+mono+`">`)
+	return emailStyles.Replace(h)
+}
 
 // BodyText converts the alert body to plain text.
 func BodyText(m *core.Message) string {

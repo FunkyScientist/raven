@@ -33,7 +33,7 @@ export function Field({
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      {label && <Label htmlFor={htmlFor}>{label}</Label>}
+      {label && <Label htmlFor={htmlFor} className="block">{label}</Label>}
       {children}
       {error ? (
         <p className="text-xs text-danger">{error}</p>

@@ -58,7 +58,7 @@ function ProjectPage() {
         }
         description={p.description || <span className="font-mono text-xs">{p.slug}</span>}
       />
-      <nav className="-mt-2 mb-8 flex gap-1 overflow-x-auto border-b border-border">
+      <nav className="-mt-2 mb-8 flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => (
           <Link
             key={t.id}
