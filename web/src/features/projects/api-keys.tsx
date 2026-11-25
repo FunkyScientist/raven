@@ -123,8 +123,12 @@ function CreateKeyDialog({ project, open, onOpenChange }: { project: Project; op
           <div className="space-y-4">
             <CopyField value={key} className="border-accent/30 bg-accent-soft" />
             <div className="space-y-1.5">
-              <div className="text-xs text-fg-subtle">Try it</div>
+              <div className="text-xs text-fg-subtle">Send an alert</div>
               <CodeBlock code={curl} />
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-xs text-fg-subtle">See which channels and destinations this key can use</div>
+              <CodeBlock code={`curl ${apiUrl}/v1/destinations -H "Authorization: Bearer ${key}"`} />
             </div>
             <DialogFooter>
               <Button variant="primary" onClick={() => close(false)}>

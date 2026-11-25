@@ -313,16 +313,44 @@ func (a *Server) destinations(w http.ResponseWriter, r *http.Request) {
 		Slug      string `json:"slug"`
 		Name      string `json:"name"`
 		Channel   string `json:"channel"`
+		Provider  string `json:"provider"` // smtp, graph, discord, whatsapp
 		IsDefault bool   `json:"isDefault"`
 		MinLevel  string `json:"minLevel"`
+		// Status is the connection's health. Alerts to a destination that isn't
+		// "healthy" are still accepted: they're held and sent when it recovers.
+		Status    string `json:"status"`
+		Available bool   `json:"available"`
+	}
+	type ch struct {
+		Channel      string   `json:"channel"`
+		Available    bool     `json:"available"`
+		Destinations []string `json:"destinations"`
 	}
 	out := []d{}
+	channels := []*ch{}
+	byChannel := map[string]*ch{}
 	for _, x := range rows {
-		if x.Enabled {
-			out = append(out, d{x.Slug, x.Name, core.Kind(x.ConnectionKind).Channel(), x.IsDefault, string(x.MinLevel)})
+		if !x.Enabled || !x.ConnectionEnabled {
+			continue
 		}
+		channel := core.Kind(x.ConnectionKind).Channel()
+		up := x.ConnectionStatus == gen.ConnectionStatusHealthy || x.ConnectionStatus == gen.ConnectionStatusDegraded
+		out = append(out, d{x.Slug, x.Name, channel, string(x.ConnectionKind), x.IsDefault, string(x.MinLevel), string(x.ConnectionStatus), up})
+		c, ok := byChannel[channel]
+		if !ok {
+			c = &ch{Channel: channel}
+			byChannel[channel] = c
+			channels = append(channels, c)
+		}
+		c.Available = c.Available || up
+		c.Destinations = append(c.Destinations, x.Slug)
 	}
-	httpx.JSON(w, 200, map[string]any{"destinations": out})
+	p := project(r)
+	httpx.JSON(w, 200, map[string]any{
+		"project":      map[string]any{"slug": p.Slug, "name": p.Name, "enabled": p.Enabled, "defaultFormat": p.DefaultFormat},
+		"channels":     channels,
+		"destinations": out,
+	})
 }
 
 func (a *Server) ping(w http.ResponseWriter, r *http.Request) {
