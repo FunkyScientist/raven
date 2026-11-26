@@ -80,7 +80,7 @@ main { padding: 52px 60px 0; min-width: 0; }
 .base { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 5px 5px 5px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); font: 13px var(--mono); max-width: 100%; }
 .base span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .base small { font: 11px "Geist", sans-serif; color: var(--subtle); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
-.base .copy { position: static; }
+.base .copy { margin-left: 2px; }
 
 /* three ways in */
 .starts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
@@ -113,39 +113,57 @@ hr { border: 0; height: 1px; background: var(--border); margin: 72px 0 0; }
 .note strong { color: var(--fg); font-weight: 500; }
 .note svg { flex: none; width: 15px; height: 15px; margin-top: 3px; color: var(--accent); }
 
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.table { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; overflow-x: auto; background: var(--surface); box-shadow: var(--shadow); }
-th { text-align: left; font-weight: 500; color: var(--subtle); font-size: 12px; background: #121212; padding: 9px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); transition: background-color .15s; }
-tbody tr:hover td { background: rgba(255,255,255,.02); }
+/* tables: a fixed name column so every table lines up the same way */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.6; }
+.table { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; overflow-x: auto; background: var(--surface); box-shadow: var(--shadow); margin: 16px 0; }
+th { text-align: left; font-weight: 500; color: var(--subtle); font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; padding: 11px 18px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 14px 18px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); transition: background-color .15s; }
+tbody tr:hover td { background: rgba(255,255,255,.018); }
 tr:last-child td { border-bottom: 0; }
 td:first-child { white-space: nowrap; }
-td .type { display: block; color: var(--subtle); font: 11.5px var(--mono); margin-top: 3px; }
-.req { color: var(--accent); font: 11px "Geist", sans-serif; margin-left: 6px; }
+.table td code { background: rgba(255,255,255,.055); border-color: transparent; padding: 1.5px 6px; }
+/* the name column reads as a label, not a chip */
+.table td:first-child > code { background: none; border: 0; padding: 0; font-size: 13px; font-weight: 500; color: var(--fg); }
+td .type { display: block; color: var(--subtle); font: 12px/1.5 var(--mono); margin-top: 2px; }
+.req { display: inline-block; vertical-align: 1px; margin-left: 8px; padding: 0 6px; border-radius: 5px; font: 500 10.5px/18px "Geist", sans-serif; color: var(--accent); background: var(--accent-soft); }
+table.fields td:first-child, table.fields th:first-child { width: 220px; }
+table.errors td:first-child, table.errors th:first-child { width: 96px; }
+table.errors td:last-child, table.errors th:last-child { width: 220px; }
+table.syntax td:first-child, table.syntax th:first-child { width: 50%; }
+table.fields, table.errors, table.syntax { table-layout: fixed; }
+table.fields td:first-child, table.errors td:first-child, table.syntax td:first-child { white-space: normal; }
 
 /* code blocks */
-.code { position: relative; border: 1px solid var(--border); border-radius: 12px; background: #090909; margin: 14px 0; overflow: hidden; box-shadow: var(--shadow); }
-.code .bar { position: relative; display: flex; align-items: center; gap: 2px; padding: 6px 76px 0 6px; border-bottom: 1px solid var(--border); background: #121212; overflow-x: auto; scrollbar-width: none; }
-.code .bar .title { display: inline-flex; align-items: center; gap: 7px; padding: 6px 8px 9px; font: 12px var(--mono); color: var(--subtle); }
+.code { position: relative; border: 1px solid var(--border); border-radius: 12px; background: #0d0d0d; margin: 16px 0; overflow: hidden; box-shadow: var(--shadow); }
+.code .bar { position: relative; display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 6px; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.018); overflow-x: auto; scrollbar-width: none; }
+.code .bar::-webkit-scrollbar { display: none; }
+.code .bar .title { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; font: 12px "Geist", sans-serif; color: var(--subtle); white-space: nowrap; }
+.code .bar .title svg { width: 14px; height: 14px; opacity: .8; }
+.code .bar .title[data-s] { font-family: var(--mono); }
 .code .bar .title[data-s]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--subtle); }
 .code .bar .title[data-s="2"]::before { background: var(--ok); }
 .code .bar .title[data-s="4"]::before { background: var(--warn); }
-.tab { border: 0; background: none; color: var(--subtle); font: 12px "Geist", sans-serif; padding: 6px 10px 9px; position: relative; border-radius: 6px 6px 0 0; transition: color .15s; white-space: nowrap; }
-.tab:hover { color: var(--fg); }
+.tab { position: relative; z-index: 1; height: 28px; border: 0; background: none; color: var(--subtle); font: 12.5px "Geist", sans-serif; padding: 0 11px; border-radius: 7px; transition: color .15s; white-space: nowrap; }
+.tab:hover { color: var(--text); }
 .tab[aria-selected="true"] { color: var(--fg); }
-.tab-ink { position: absolute; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); transition: left .3s var(--ease), width .3s var(--ease); }
-pre { margin: 0; padding: 15px 18px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: var(--text); }
+/* the selected tab's pill glides between tabs */
+.tab-ink { position: absolute; top: 6px; height: 28px; border-radius: 7px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); transition: left .3s var(--ease), width .3s var(--ease); }
+pre { margin: 0; padding: 16px 20px 18px; overflow-x: auto; font-size: 13px; line-height: 1.75; color: #d4d4d4; tab-size: 2; }
 pre[hidden] { display: none; }
 pre.wrap { white-space: pre-wrap; }
+pre { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.12) transparent; }
 pre:not([hidden]) { animation: fade .2s ease-out; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-.copy { position: absolute; top: 7px; right: 7px; display: inline-flex; align-items: center; gap: 5px; height: 26px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); border-radius: 7px; font: 11.5px "Geist", sans-serif; padding: 0 9px; opacity: .0; transition: opacity .15s, color .15s, border-color .15s, background-color .15s; }
-.copy svg { width: 12px; height: 12px; }
-.code:hover .copy, .copy:focus-visible, .copy.done, .base .copy { opacity: 1; }
-.copy:hover { color: var(--fg); border-color: var(--border-strong); background: var(--surface-3); }
-.copy.done { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
-@media (hover: none) { .copy { opacity: 1; } }
-.k { color: var(--accent); } .s { color: #e6c07b; } .c { color: #6b6b6b; } .n { color: #6ea8ef; }
+.copy { position: relative; flex: none; margin-left: auto; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--subtle); transition: color .15s, background-color .15s; }
+.copy:hover { color: var(--fg); background: rgba(255,255,255,.07); }
+.copy svg { width: 15px; height: 15px; grid-area: 1 / 1; transition: opacity .2s, transform .25s var(--ease); }
+.copy .ok { opacity: 0; transform: scale(.5); color: var(--accent); }
+.copy.done .ok { opacity: 1; transform: none; }
+.copy.done .cp { opacity: 0; transform: scale(.5); }
+/* a small "Copied" label that floats in beside the button */
+.copy::after { content: "Copied"; position: absolute; right: calc(100% + 6px); top: 50%; padding: 2px 7px; border-radius: 6px; background: var(--surface-3); color: var(--fg); font: 11.5px/18px "Geist", sans-serif; white-space: nowrap; opacity: 0; transform: translate(4px, -50%); pointer-events: none; transition: opacity .2s, transform .25s var(--ease); }
+.copy.done::after { opacity: 1; transform: translate(0, -50%); }
+.k { color: #c4a7ff; } .s { color: #9ecbff; } .c { color: #6e6e6e; } .n { color: #f5c26b; } .f { color: #8b8b8b; }
 
 /* key checker */
 .try { padding: 18px; }
@@ -225,6 +243,17 @@ footer .by a:hover { color: var(--fg); text-decoration: none; background-size: 1
   section { margin-top: 56px; }
   .anchor { display: none; }
   .totop { right: 14px; bottom: 14px; }
+  table.fields, table.fields tbody, table.fields tr, table.fields td { display: block; width: auto !important; }
+  table.fields thead { display: none; }
+  table.fields tr { padding: 13px 16px; border-bottom: 1px solid var(--border); }
+  table.fields tr:last-child { border-bottom: 0; }
+  table.fields td { padding: 0; border: 0; }
+  table.fields td + td { margin-top: 6px; }
+  table.fields td:first-child .type { display: inline; margin-left: 8px; }
+  table.errors td:first-child, table.errors th:first-child { width: 64px; }
+  table.errors td:last-child, table.errors th:last-child { width: 110px; }
+  th, td { padding-left: 14px; padding-right: 14px; }
+  pre { padding: 14px 16px 16px; font-size: 12.5px; }
   footer { flex-direction: column; align-items: flex-start; padding-right: 0; }
   .res a { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
   .res span { grid-column: 1; }
@@ -368,7 +397,7 @@ Use the RAVEN_KEY environment variable, a 3 second timeout, and never let a fail
   <section id="send">
     <h2><span class="verb post">POST</span> <code>/v1/alerts</code></h2>
     <p class="lead">Send an alert. Only <code>message</code> is required.</p>
-    <div class="table"><table>
+    <div class="table"><table class="fields">
       <thead><tr><th>Field</th><th>Description</th></tr></thead>
       <tbody>
         <tr><td><code>message</code><span class="req">required</span><span class="type">string</span></td><td>The alert body, up to 64 KB.</td></tr>
@@ -520,7 +549,7 @@ res, err := http.DefaultClient.Do(req)</pre>
   <section id="formatting">
     <h2>Formatting</h2>
     <p class="lead">With <code>"format": "markdown"</code>, the same message looks right in every channel.</p>
-    <div class="table"><table>
+    <div class="table"><table class="syntax">
       <thead><tr><th>Write</th><th>Result</th></tr></thead>
       <tbody>
         <tr><td><code>**bold**</code></td><td><strong>bold</strong></td></tr>
@@ -589,8 +618,13 @@ res, err := http.DefaultClient.Do(req)</pre>
   <section id="errors">
     <h2>Errors</h2>
     <p class="lead">Errors return a JSON body with a machine-readable <code>code</code> and a human-readable <code>detail</code>.</p>
-    <div class="code"><div class="bar"><span class="title">422 Unprocessable Entity</span></div><pre>{ <span class="s">"status"</span>: <span class="n">422</span>, <span class="s">"code"</span>: <span class="s">"unknown_destination"</span>, <span class="s">"detail"</span>: <span class="s">"unknown or disabled destination: ops"</span>, <span class="s">"destinations"</span>: [<span class="s">"ops"</span>] }</pre></div>
-    <div class="table"><table>
+    <div class="code"><div class="bar"><span class="title">422 Unprocessable Entity</span></div><pre>{
+  <span class="s">"status"</span>: <span class="n">422</span>,
+  <span class="s">"code"</span>: <span class="s">"unknown_destination"</span>,
+  <span class="s">"detail"</span>: <span class="s">"unknown or disabled destination: ops"</span>,
+  <span class="s">"destinations"</span>: [<span class="s">"ops"</span>]
+}</pre></div>
+    <div class="table"><table class="errors">
       <thead><tr><th>Status</th><th>When</th><th>Retry?</th></tr></thead>
       <tbody>
         <tr><td><code>400</code></td><td>Malformed JSON or an invalid field (<code>invalid_level</code>, <code>invalid_message</code>, …)</td><td>No, fix the request</td></tr>
@@ -653,6 +687,78 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
 (function () {
   var base = document.getElementById("base").dataset.base;
 
+  var ICON = {
+    copy: '<svg class="cp" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.75"/><path d="M10.5 5.5V4a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>' +
+          '<svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>',
+    term: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="m4.5 6.5 2 1.5-2 1.5M8 10h3"/></svg>',
+    json: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 2.5H5A1.5 1.5 0 0 0 3.5 4v2.5L2.5 8l1 1.5V12A1.5 1.5 0 0 0 5 13.5h.5M10.5 2.5h.5A1.5 1.5 0 0 1 12.5 4v2.5l1 1.5-1 1.5V12a1.5 1.5 0 0 1-1.5 1.5h-.5"/></svg>',
+    head: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>',
+    text: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4A1.5 1.5 0 0 1 4 2.5h8A1.5 1.5 0 0 1 13.5 4v6a1.5 1.5 0 0 1-1.5 1.5H6l-3.5 2.5V4Z"/></svg>'
+  };
+
+  // the Clipboard API only exists on https and localhost; fall back to a hidden textarea elsewhere
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    return legacyCopy(text);
+  }
+  function copy(text, btn) {
+    copyText(text).then(function () {
+      clearTimeout(btn._t);
+      btn.classList.add("done"); btn.setAttribute("aria-label", "Copied");
+      btn._t = setTimeout(function () { btn.classList.remove("done"); btn.setAttribute("aria-label", btn.dataset.label); }, 1500);
+    }, function () {});
+  }
+
+  // shell commands: colour the command and its flags
+  document.querySelectorAll("pre").forEach(function (pre) {
+    if (!/^\s*curl /.test(pre.textContent)) return;
+    pre.innerHTML = pre.innerHTML
+      .replace(/(^|\n)(\s*)curl\b/g, '$1$2<span class="k">curl</span>')
+      .replace(/(\s)(--?[A-Za-z][\w-]*)(?=\s)/g, '$1<span class="f">$2</span>');
+  });
+  function copyButton(label) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "copy"; b.innerHTML = ICON.copy;
+    b.dataset.label = label; b.setAttribute("aria-label", label); b.title = label;
+    return b;
+  }
+
+  // every code block gets a header: tabs or a label on the left, copy on the right
+  document.querySelectorAll(".code").forEach(function (box) {
+    var bar = box.querySelector(".bar");
+    if (!bar) {
+      var text = box.querySelector("pre").textContent.trim(), kind;
+      if (/^curl /.test(text)) kind = ["term", "Terminal"];
+      else if (/^[{"\[]/.test(text)) kind = ["json", "JSON"];
+      else if (/^[A-Z][\w-]+: /.test(text)) kind = ["head", "Header"];
+      else kind = ["term", "Code"];
+      bar = document.createElement("div"); bar.className = "bar";
+      bar.innerHTML = '<span class="title">' + ICON[kind[0]] + kind[1] + "</span>";
+      box.insertBefore(bar, box.firstChild);
+    } else {
+      var t = bar.querySelector(".title");
+      if (t && t.textContent.trim() === "Prompt") t.innerHTML = ICON.text + "Prompt";
+    }
+    var b = copyButton("Copy code");
+    b.addEventListener("click", function () {
+      var pre = Array.prototype.find.call(box.querySelectorAll("pre"), function (p) { return !p.hidden; });
+      copy(pre.innerText.replace(/\n$/, ""), b);
+    });
+    bar.appendChild(b);
+  });
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.innerHTML = ICON.copy; b.dataset.label = "Copy base URL"; b.setAttribute("aria-label", "Copy base URL"); b.title = "Copy base URL";
+    b.addEventListener("click", function () { copy(b.dataset.copy, b); });
+  });
+
   // tabs: one language choice applies to every example, and is remembered
   var store = { get: function () { try { return localStorage.getItem("raven-docs-lang"); } catch (e) { return null; } },
                 set: function (v) { try { localStorage.setItem("raven-docs-lang", v); } catch (e) {} } };
@@ -665,47 +771,24 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
       moveInk(box);
     });
   }
-  // the accent underline glides to the selected tab
+  // the selected tab's pill glides to the new tab
   function moveInk(box) {
     var bar = box.querySelector(".bar"), on = box.querySelector('.tab[aria-selected="true"]');
     if (!bar || !on) return;
     var ink = bar.querySelector(".tab-ink");
     if (!ink) {
-      ink = document.createElement("span"); ink.className = "tab-ink"; ink.style.transition = "none"; bar.appendChild(ink);
+      ink = document.createElement("span"); ink.className = "tab-ink"; ink.style.transition = "none"; bar.insertBefore(ink, bar.firstChild);
       requestAnimationFrame(function () { requestAnimationFrame(function () { ink.style.transition = ""; }); });
     }
-    ink.style.left = (on.offsetLeft + 8) + "px";
-    ink.style.width = (on.offsetWidth - 16) + "px";
+    ink.style.left = on.offsetLeft + "px";
+    ink.style.width = on.offsetWidth + "px";
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { document.querySelectorAll("[data-tabs]").forEach(moveInk); });
   document.querySelectorAll(".tab").forEach(function (t) {
+    t.setAttribute("role", "tab");
     t.addEventListener("click", function () { store.set(t.dataset.lang); selectLang(t.dataset.lang); });
   });
   selectLang(store.get() || "curl");
-
-  // copy buttons on every code block
-  document.querySelectorAll(".code").forEach(function (box) {
-    var b = document.createElement("button");
-    b.className = "copy"; b.textContent = "Copy"; b.type = "button";
-    b.addEventListener("click", function () {
-      var pre = Array.prototype.find.call(box.querySelectorAll("pre"), function (p) { return !p.hidden; });
-      copy(pre.innerText, b);
-    });
-    box.appendChild(b);
-  });
-  document.querySelectorAll("[data-copy]").forEach(function (b) {
-    b.addEventListener("click", function () { copy(b.dataset.copy, b); });
-  });
-  var ICON_COPY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg>';
-  var ICON_DONE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>';
-  document.querySelectorAll(".copy").forEach(function (b) { b.innerHTML = ICON_COPY + "<span>Copy</span>"; });
-  function copy(text, btn) {
-    navigator.clipboard.writeText(text).then(function () {
-      clearTimeout(btn._t);
-      btn.classList.add("done"); btn.innerHTML = ICON_DONE + "<span>Copied</span>";
-      btn._t = setTimeout(function () { btn.classList.remove("done"); btn.innerHTML = ICON_COPY + "<span>Copy</span>"; }, 1400);
-    });
-  }
 
   // phone contents menu reuses the sidebar links; picking one closes it
   var mnav = document.getElementById("mnav"), menu = mnav.querySelector(".menu");
@@ -753,11 +836,11 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
     }
     var get = fetch("/docs.md").then(function (r) { if (!r.ok) throw r; return r.text(); });
     // Safari needs the clipboard write to start inside the click, so hand it a promise
-    if (window.ClipboardItem && navigator.clipboard.write) {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
       navigator.clipboard.write([new ClipboardItem({ "text/plain": get.then(function (t) { return new Blob([t], { type: "text/plain" }); }) })])
-        .then(function () { done(true); }, function () { get.then(function (t) { return navigator.clipboard.writeText(t); }).then(function () { done(true); }, function () { done(false); }); });
+        .then(function () { done(true); }, function () { get.then(copyText).then(function () { done(true); }, function () { done(false); }); });
     } else {
-      get.then(function (t) { return navigator.clipboard.writeText(t); }).then(function () { done(true); }, function () { done(false); });
+      get.then(copyText).then(function () { done(true); }, function () { done(false); });
     }
   });
 
