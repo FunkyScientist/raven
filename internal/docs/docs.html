@@ -6,6 +6,10 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0a0a">
 <title>Raven API</title>
+<meta name="description" content="Send alerts to WhatsApp, Discord and email with one HTTP call. Reference for the Raven REST API.">
+<link rel="alternate" type="text/markdown" href="/docs.md" title="Raven API (Markdown)">
+<link rel="service-desc" type="application/json" href="/openapi.json" title="OpenAPI">
+<link rel="describedby" type="text/markdown" href="/llms.txt" title="llms.txt">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Cpath d='M9 22.5 16 8l7 14.5-7-3.6-7 3.6Z' fill='%23c4f04d'/%3E%3C/svg%3E">
 <style>
 @font-face { font-family: "Geist"; src: url("/docs/static/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -47,13 +51,13 @@ code, pre, kbd { font-family: var(--mono); }
 aside { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 18px 28px 24px; border-right: 1px solid var(--border); scrollbar-width: none; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -.01em; margin: 4px 0 26px; color: var(--fg); }
 .brand:hover { text-decoration: none; }
-.brand svg { width: 24px; height: 24px; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 25%, transparent)); }
+.brand svg { width: 24px; height: 24px; }
 .brand span { color: var(--subtle); font-weight: 400; }
 nav .group { margin: 20px 0 6px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--subtle); }
 nav a { position: relative; display: flex; align-items: center; gap: 8px; padding: 5px 10px; margin: 1px -10px; border-radius: 7px; color: var(--muted); font-size: 13px; transition: color .15s, background-color .15s; }
 nav a:hover { color: var(--fg); background: rgba(255,255,255,.04); text-decoration: none; }
 nav a.active { color: var(--fg); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
-nav a.active::before { content: ""; position: absolute; left: -14px; top: 7px; bottom: 7px; width: 2px; border-radius: 0 2px 2px 0; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+nav a.active::before { content: ""; position: absolute; left: -14px; top: 7px; bottom: 7px; width: 2px; border-radius: 0 2px 2px 0; background: var(--accent); }
 .verb { font: 500 10px/1 var(--mono); padding: 3px 5px; border-radius: 4px; letter-spacing: .02em; }
 .verb.post { color: var(--accent); background: var(--accent-soft); }
 .verb.get { color: var(--info); background: rgba(110,168,239,.1); }
@@ -63,8 +67,14 @@ nav a.active::before { content: ""; position: absolute; left: -14px; top: 7px; b
 
 main { padding: 52px 60px 0; min-width: 0; }
 .hero { padding-bottom: 8px; }
-.eyebrow { display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px 0 8px; border-radius: 999px; border: 1px solid var(--border-strong); background: rgba(20,20,20,.7); color: var(--muted); font-size: 12px; margin-bottom: 18px; }
-.eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.actions { display: inline-flex; gap: 6px; }
+.ghost { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: rgba(20,20,20,.6); color: var(--muted); font: 12px "Geist", sans-serif; transition: color .15s, border-color .15s, background-color .15s; }
+.ghost:hover { color: var(--fg); border-color: var(--border-strong); background: var(--surface-2); text-decoration: none; }
+.ghost svg { width: 13px; height: 13px; flex: none; }
+.ghost.done { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px 0 8px; border-radius: 999px; border: 1px solid var(--border-strong); background: rgba(20,20,20,.7); color: var(--muted); font-size: 12px; }
+.eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .hero h1 { margin: 0 0 10px; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -.03em; }
 .hero p { margin: 0; color: var(--muted); max-width: 580px; font-size: 15.5px; }
 .base { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 5px 5px 5px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); font: 13px var(--mono); max-width: 100%; }
@@ -74,12 +84,15 @@ main { padding: 52px 60px 0; min-width: 0; }
 
 /* three ways in */
 .starts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 32px; }
-.starts a { position: relative; display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); color: var(--fg); transition: border-color .2s, background-color .2s; }
+.starts a { position: relative; display: block; padding: 14px 16px 14px 50px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); color: var(--fg); transition: border-color .2s, background-color .2s; }
 .starts a::after { content: "→"; position: absolute; right: 14px; top: 13px; color: var(--subtle); transition: transform .2s var(--ease), color .2s; }
 .starts a:hover { text-decoration: none; border-color: var(--border-strong); background: #171717; }
 .starts a:hover::after { transform: translateX(3px); color: var(--fg); }
 .starts strong { display: block; font-size: 13.5px; font-weight: 500; }
-.starts span { display: block; color: var(--subtle); font-size: 12.5px; margin-top: 2px; }
+.starts .ico { position: absolute; left: 14px; top: 15px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; background: var(--surface-3); color: var(--muted); transition: color .2s, background-color .2s; }
+.starts .ico svg { width: 14px; height: 14px; }
+.starts a:hover .ico { color: var(--accent); background: var(--accent-soft); }
+.starts span:not(.ico) { display: block; color: var(--subtle); font-size: 12.5px; margin-top: 2px; }
 
 section { margin-top: 72px; }
 h2 { position: relative; margin: 0 0 8px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -93,11 +106,12 @@ p, li { color: var(--text); }
 .lead { color: var(--muted); margin: 0 0 20px; font-size: 14.5px; }
 ul, ol { padding-left: 20px; } li { margin: 5px 0; }
 li::marker { color: var(--subtle); }
-hr { border: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--border-strong), transparent); margin: 72px 0 0; }
+hr { border: 0; height: 1px; background: var(--border); margin: 72px 0 0; }
 
 .card { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
 .note { display: flex; gap: 10px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 5%, var(--surface)); color: var(--muted); font-size: 13px; margin: 18px 0; }
 .note strong { color: var(--fg); font-weight: 500; }
+.note svg { flex: none; width: 15px; height: 15px; margin-top: 3px; color: var(--accent); }
 
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .table { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; overflow-x: auto; background: var(--surface); box-shadow: var(--shadow); }
@@ -112,13 +126,17 @@ td .type { display: block; color: var(--subtle); font: 11.5px var(--mono); margi
 /* code blocks */
 .code { position: relative; border: 1px solid var(--border); border-radius: 12px; background: #090909; margin: 14px 0; overflow: hidden; box-shadow: var(--shadow); }
 .code .bar { position: relative; display: flex; align-items: center; gap: 2px; padding: 6px 76px 0 6px; border-bottom: 1px solid var(--border); background: #121212; overflow-x: auto; scrollbar-width: none; }
-.code .bar .title { padding: 6px 8px 9px; font: 12px var(--mono); color: var(--subtle); }
+.code .bar .title { display: inline-flex; align-items: center; gap: 7px; padding: 6px 8px 9px; font: 12px var(--mono); color: var(--subtle); }
+.code .bar .title[data-s]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--subtle); }
+.code .bar .title[data-s="2"]::before { background: var(--ok); }
+.code .bar .title[data-s="4"]::before { background: var(--warn); }
 .tab { border: 0; background: none; color: var(--subtle); font: 12px "Geist", sans-serif; padding: 6px 10px 9px; position: relative; border-radius: 6px 6px 0 0; transition: color .15s; white-space: nowrap; }
 .tab:hover { color: var(--fg); }
 .tab[aria-selected="true"] { color: var(--fg); }
-.tab-ink { position: absolute; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent); transition: left .3s var(--ease), width .3s var(--ease); }
+.tab-ink { position: absolute; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); transition: left .3s var(--ease), width .3s var(--ease); }
 pre { margin: 0; padding: 15px 18px; overflow-x: auto; font-size: 12.5px; line-height: 1.65; color: var(--text); }
 pre[hidden] { display: none; }
+pre.wrap { white-space: pre-wrap; }
 pre:not([hidden]) { animation: fade .2s ease-out; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .copy { position: absolute; top: 7px; right: 7px; display: inline-flex; align-items: center; gap: 5px; height: 26px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); border-radius: 7px; font: 11.5px "Geist", sans-serif; padding: 0 9px; opacity: .0; transition: opacity .15s, color .15s, border-color .15s, background-color .15s; }
@@ -139,6 +157,11 @@ pre:not([hidden]) { animation: fade .2s ease-out; }
 .reveal { position: absolute; right: 5px; top: 5px; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--subtle); transition: color .15s, background-color .15s; }
 .reveal:hover { color: var(--fg); background: var(--surface-2); }
 .reveal svg { width: 15px; height: 15px; }
+.reveal .off, .reveal[aria-pressed="true"] .on { display: none; }
+.reveal[aria-pressed="true"] .off { display: block; }
+.reveal[aria-pressed="true"] { color: var(--fg); }
+.reveal svg { animation: pop .22s var(--ease); }
+@keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 button.primary { height: 40px; padding: 0 18px; border-radius: 9px; border: 0; background: var(--accent); color: var(--accent-fg); font: 500 13px "Geist", sans-serif; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 14px -3px color-mix(in srgb, var(--accent) 45%, transparent); transition: filter .15s, transform .1s, box-shadow .2s; }
 button.primary:hover { filter: brightness(1.06); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 4px 22px -4px color-mix(in srgb, var(--accent) 60%, transparent); }
 button.primary:active { transform: scale(.97); }
@@ -153,6 +176,14 @@ button.primary:disabled { opacity: .6; cursor: default; }
 .dot.off { background: var(--warn); box-shadow: none; }
 .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
 
+.res { display: grid; gap: 0; }
+.res a { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text); transition: background-color .15s; }
+.res a:last-child { border-bottom: 0; }
+.res a:hover { background: rgba(255,255,255,.025); text-decoration: none; }
+.res code { justify-self: start; }
+.res span { color: var(--muted); font-size: 13px; }
+.res i { font-style: normal; color: var(--subtle); transition: transform .2s var(--ease), color .2s; }
+.res a:hover i { color: var(--fg); transform: translate(2px, -2px); }
 .levels { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0; }
 .lv { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
 .lv i { width: 3px; height: 14px; border-radius: 2px; }
@@ -163,18 +194,14 @@ button.primary:disabled { opacity: .6; cursor: default; }
 .totop:hover { color: var(--fg); }
 .totop svg { width: 16px; height: 16px; }
 
-/* credit */
-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 96px; padding: 22px 56px 32px 0; /* right: room for the back-to-top button */ border-top: 1px solid var(--border); color: var(--subtle); font-size: 12.5px; }
-footer .made { display: inline-flex; align-items: center; gap: 8px; }
+/* footer */
+footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; margin-top: 104px; padding: 20px 56px 36px 0; /* right: room for the back-to-top button */ border-top: 1px solid var(--border); color: var(--subtle); font-size: 12.5px; }
+footer .made { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
 footer .made svg { width: 16px; height: 16px; }
-footer .made b { color: var(--muted); font-weight: 500; }
-footer .ver { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; border: 1px solid var(--border); }
-.credit { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); transition: border-color .2s, color .2s, background-color .2s; }
-.credit:hover { text-decoration: none; color: var(--fg); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
-.credit .heart { color: var(--accent); }
-.credit strong { color: var(--fg); font-weight: 500; }
-.credit .arrow { display: inline-block; color: var(--subtle); transition: transform .2s var(--ease), color .2s; }
-.credit:hover .arrow { transform: translate(2px, -2px); color: var(--accent); }
+footer .ver { font: 11px var(--mono); color: var(--subtle); }
+footer .by { margin: 0; color: var(--subtle); }
+footer .by a { color: var(--muted); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 1px; transition: color .2s, background-size .3s var(--ease); }
+footer .by a:hover { color: var(--fg); text-decoration: none; background-size: 100% 1px; }
 
 @media (max-width: 900px) {
   html { scroll-padding-top: 72px; }
@@ -198,7 +225,10 @@ footer .ver { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; bord
   section { margin-top: 56px; }
   .anchor { display: none; }
   .totop { right: 14px; bottom: 14px; }
-  footer { flex-direction: column; align-items: flex-start; }
+  footer { flex-direction: column; align-items: flex-start; padding-right: 0; }
+  .res a { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .res span { grid-column: 1; }
+  .res i { grid-row: 1 / 3; grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
@@ -227,6 +257,7 @@ footer .ver { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; bord
     <a href="#check">Check your key</a>
     <a href="#auth">Authentication</a>
     <a href="#quickstart">Quick start</a>
+    <a href="#agents">For AI agents</a>
     <div class="group">Endpoints</div>
     <a href="#send"><span class="verb post">POST</span> /v1/alerts</a>
     <a href="#destinations"><span class="verb get">GET</span> /v1/destinations</a>
@@ -244,14 +275,20 @@ footer .ver { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; bord
 
 <main>
   <div class="hero">
-    <div class="eyebrow"><i></i>REST API{{if .Version}}{{if ne .Version "dev"}} · {{.Version}}{{end}}{{end}}</div>
+    <div class="hero-top">
+      <div class="eyebrow"><i></i>REST API{{if .Version}}{{if ne .Version "dev"}} · {{.Version}}{{end}}{{end}}</div>
+      <div class="actions">
+        <button class="ghost" type="button" id="copypage" title="Copy this page as Markdown, ready to paste into an AI chat"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/></svg><span>Copy as Markdown</span></button>
+        <a class="ghost" href="/docs.md" title="This page as plain Markdown"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M4 10V6l1.5 2L7 6v4M10.5 6v4m0 0L9 8.5m1.5 1.5L12 8.5"/></svg><span>.md</span></a>
+      </div>
+    </div>
     <h1>Raven API</h1>
     <p>Send alerts to WhatsApp, Discord and email with one HTTP call. You need an API key; the project it belongs to decides where alerts go.</p>
     <div class="base"><small>Base URL</small> <span id="base" data-base="{{.BaseURL}}">{{.BaseURL}}</span> <button class="copy" type="button" data-copy="{{.BaseURL}}">Copy</button></div>
     <div class="starts">
-      <a href="#check"><strong>Check your key</strong><span>See what it can send to</span></a>
-      <a href="#quickstart"><strong>Quick start</strong><span>Send your first alert</span></a>
-      <a href="#send"><strong>API reference</strong><span>Every field and endpoint</span></a>
+      <a href="#check"><span class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5.5" cy="10.5" r="3"/><path d="m7.6 8.4 6-6M11.5 4.5l2 2"/></svg></span><strong>Check your key</strong><span>See what it can send to</span></a>
+      <a href="#quickstart"><span class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 1.5 3 9h4.5L7 14.5 13 7H8.5L9 1.5Z" stroke-linejoin="round"/></svg></span><strong>Quick start</strong><span>Send your first alert</span></a>
+      <a href="#send"><span class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2.5 3h4A1.5 1.5 0 0 1 8 4.5v9A1.5 1.5 0 0 0 6.5 12h-4V3ZM13.5 3h-4A1.5 1.5 0 0 0 8 4.5v9A1.5 1.5 0 0 1 9.5 12h4V3Z" stroke-linejoin="round"/></svg></span><strong>API reference</strong><span>Every field and endpoint</span></a>
     </div>
   </div>
 
@@ -262,7 +299,7 @@ footer .ver { font: 11px var(--mono); padding: 2px 6px; border-radius: 5px; bord
       <form id="keyform" autocomplete="off">
         <div class="field">
           <input id="key" type="password" placeholder="rvn_live_…" spellcheck="false" aria-label="API key">
-          <button class="reveal" type="button" aria-label="Show key" title="Show key"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg></button>
+          <button class="reveal" type="button" aria-label="Show key" aria-pressed="false" title="Show key"><svg class="on" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg><svg class="off" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 3.7A6 6 0 0 1 8 3.5c4 0 6.5 4.5 6.5 4.5a12 12 0 0 1-1.7 2.2M4.4 4.9C2.6 6 1.5 8 1.5 8S4 12.5 8 12.5c1.2 0 2.3-.4 3.2-1M6.6 6.6a2 2 0 0 0 2.8 2.8M2 2l12 12"/></svg></button>
         </div>
         <button class="primary" type="submit">Check</button>
       </form>
@@ -311,6 +348,19 @@ req.Header.Set(<span class="s">"Content-Type"</span>, <span class="s">"applicati
 res, err := http.DefaultClient.Do(req) <span class="c">// 202 Accepted</span></pre>
     </div>
     <p>Raven stores and queues the alert before answering, then delivers it in the background, retrying if a platform is slow or down. A <code>202</code> means it's safely queued.</p>
+  </section>
+
+  <section id="agents">
+    <h2>For AI agents</h2>
+    <p class="lead">Building with Claude, Cursor or another agent? Point it at one of these. Each holds everything on this page, without the page around it.</p>
+    <div class="card res">
+      <a href="/llms.txt"><code>/llms.txt</code><span>Short index in the llms.txt format, with links to the rest</span><i aria-hidden="true">↗</i></a>
+      <a href="/docs.md"><code>/docs.md</code><span>This whole reference as one Markdown file</span><i aria-hidden="true">↗</i></a>
+      <a href="/openapi.json"><code>/openapi.json</code><span>OpenAPI 3.1 spec, for code generation and tool calling</span><i aria-hidden="true">↗</i></a>
+    </div>
+    <p>Agents that ask for <code>/docs</code> with <code>Accept: text/markdown</code> get the Markdown automatically. Or hand yours a prompt like this:</p>
+    <div class="code"><div class="bar"><span class="title">Prompt</span></div><pre class="wrap">Read {{.BaseURL}}/docs.md, then send a Raven alert whenever a background job fails.
+Use the RAVEN_KEY environment variable, a 3 second timeout, and never let a failed alert crash the job.</pre></div>
   </section>
 
   <hr>
@@ -533,7 +583,7 @@ res, err := http.DefaultClient.Do(req)</pre>
       <li><strong>Expiry.</strong> Held or retrying alerts older than <code>expiresIn</code> (or the project default) are dropped instead of arriving late.</li>
       <li><strong>Rate limit.</strong> Each project has a per-minute limit (60 by default). Over it you get <code>429</code> with a <code>Retry-After</code> header.</li>
     </ul>
-    <div class="note"><span aria-hidden="true">💡</span><span><strong>Tip:</strong> don't let alerting break your app. Use a short timeout (2–3 s), don't wait for delivery, and log instead of crashing when Raven can't be reached. The client libraries below do all of this.</span></div>
+    <div class="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.25V11M8 5v.01" stroke-linecap="round"/></svg><span><strong>Tip:</strong> don't let alerting break your app. Use a short timeout (2–3 s), don't wait for delivery, and log instead of crashing when Raven can't be reached. The client libraries below do all of this.</span></div>
   </section>
 
   <section id="errors">
@@ -546,6 +596,7 @@ res, err := http.DefaultClient.Do(req)</pre>
         <tr><td><code>400</code></td><td>Malformed JSON or an invalid field (<code>invalid_level</code>, <code>invalid_message</code>, …)</td><td>No, fix the request</td></tr>
         <tr><td><code>401</code></td><td>Missing, invalid or revoked key</td><td>No</td></tr>
         <tr><td><code>403</code></td><td>The project is paused</td><td>No</td></tr>
+        <tr><td><code>404</code></td><td>No such alert in this key's project</td><td>No</td></tr>
         <tr><td><code>413</code></td><td>Body or attachments over the size limit</td><td>No</td></tr>
         <tr><td><code>415</code></td><td>Not JSON or multipart</td><td>No</td></tr>
         <tr><td><code>422</code></td><td>Nothing to send to, an unknown destination slug, or an attachment URL that couldn't be fetched</td><td>No</td></tr>
@@ -591,10 +642,8 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
   </section>
 
   <footer>
-    <span class="made"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#242424"/><rect x=".5" y=".5" width="31" height="31" rx="7.5" fill="none" stroke="#fff" stroke-opacity=".08"/><path d="M9 22.5 16 8l7 14.5-7-3.6-7 3.6Z" style="fill:var(--accent)"/></svg> <b>Raven</b>{{if .Version}}{{if ne .Version "dev"}} <span class="ver">{{.Version}}</span>{{end}}{{end}}</span>
-    <a class="credit" href="https://funkyscientist.github.io" target="_blank" rel="noopener">
-      <span>Made with <span class="heart">♥</span> by <strong>Abdul Hanan</strong></span><span class="arrow" aria-hidden="true">↗</span>
-    </a>
+    <span class="made"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#242424"/><path d="M9 22.5 16 8l7 14.5-7-3.6-7 3.6Z" style="fill:var(--accent)"/></svg>Raven{{if .Version}}{{if ne .Version "dev"}} <span class="ver">{{.Version}}</span>{{end}}{{end}}</span>
+    <p class="by">Built by <a href="https://funkyscientist.github.io" target="_blank" rel="noopener">Abdul Hanan</a></p>
   </footer>
 </main>
 <button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
@@ -678,13 +727,38 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
   toTop.addEventListener("click", function () { window.scrollTo({ top: 0 }); history.replaceState(null, "", location.pathname); });
   window.addEventListener("scroll", function () { toTop.classList.toggle("show", window.scrollY > 900); }, { passive: true });
 
-  // show / hide the key
+  // show / hide the key; the icon follows (eye / eye with a slash)
   var reveal = document.querySelector(".reveal");
   reveal.addEventListener("click", function () {
     var k = document.getElementById("key"), show = k.type === "password";
     k.type = show ? "text" : "password";
+    reveal.setAttribute("aria-pressed", show);
     reveal.setAttribute("aria-label", show ? "Hide key" : "Show key"); reveal.title = show ? "Hide key" : "Show key";
-    reveal.style.color = show ? "var(--fg)" : "";
+  });
+
+  // status dot on response titles
+  document.querySelectorAll(".bar .title").forEach(function (t) {
+    var c = t.textContent.trim().charAt(0);
+    if (/[2-5]/.test(c)) t.dataset.s = c;
+  });
+
+  // copy the whole page as Markdown (for pasting into an AI chat)
+  var cp = document.getElementById("copypage");
+  cp.addEventListener("click", function () {
+    var label = cp.querySelector("span");
+    function done(ok) {
+      clearTimeout(cp._t);
+      cp.classList.toggle("done", ok); label.textContent = ok ? "Copied" : "Couldn't copy";
+      cp._t = setTimeout(function () { cp.classList.remove("done"); label.textContent = "Copy as Markdown"; }, 1600);
+    }
+    var get = fetch("/docs.md").then(function (r) { if (!r.ok) throw r; return r.text(); });
+    // Safari needs the clipboard write to start inside the click, so hand it a promise
+    if (window.ClipboardItem && navigator.clipboard.write) {
+      navigator.clipboard.write([new ClipboardItem({ "text/plain": get.then(function (t) { return new Blob([t], { type: "text/plain" }); }) })])
+        .then(function () { done(true); }, function () { get.then(function (t) { return navigator.clipboard.writeText(t); }).then(function () { done(true); }, function () { done(false); }); });
+    } else {
+      get.then(function (t) { return navigator.clipboard.writeText(t); }).then(function () { done(true); }, function () { done(false); });
+    }
   });
 
   // highlight the section in view (sidebar and phone menu)
@@ -699,7 +773,14 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
         }
       });
     }, { rootMargin: "-20% 0px -70% 0px" });
-    document.querySelectorAll("section[id]").forEach(function (s) { io.observe(s); });
+    var secs = document.querySelectorAll("section[id]");
+    secs.forEach(function (s) { io.observe(s); });
+    // the last section is too short to reach the trigger line; mark it once the page bottoms out
+    window.addEventListener("scroll", function () {
+      if (window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 2) return;
+      var last = secs[secs.length - 1].id;
+      Object.keys(links).forEach(function (k) { links[k].forEach(function (a) { a.classList.toggle("active", k === last); }); });
+    }, { passive: true });
   }
 
   // key checker

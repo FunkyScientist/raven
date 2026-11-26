@@ -1,0 +1,247 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Raven API",
+    "version": "1",
+    "description": "Send alerts to WhatsApp, Discord and email with one HTTP call. Full guide: __BASE_URL__/docs.md"
+  },
+  "servers": [{ "url": "__BASE_URL__" }],
+  "security": [{ "bearer": [] }, { "header": [] }],
+  "externalDocs": { "url": "__BASE_URL__/docs.md", "description": "Full reference in Markdown" },
+  "paths": {
+    "/v1/alerts": {
+      "post": {
+        "operationId": "createAlert",
+        "summary": "Send an alert",
+        "description": "Stores and queues the alert, then delivers it in the background. Only `message` is required. Destinations come from `destinations` if given, else the project's routing rules, else its defaults; `channels` then filters them.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "A UUID. Retrying with the same key returns the original alert (200) instead of creating a second one.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AlertIn" },
+              "example": {
+                "level": "critical",
+                "subject": "Payment sync failed",
+                "message": "Stripe webhook returned **500** for 3 attempts.",
+                "format": "markdown",
+                "tags": ["payments", "stripe"],
+                "metadata": { "env": "prod", "orderId": "A-1029" },
+                "dedupeKey": "stripe-sync",
+                "expiresIn": "2h"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["payload"],
+                "properties": {
+                  "payload": { "type": "string", "description": "The alert as a JSON string (same fields as application/json, without attachments)." },
+                  "file": { "type": "array", "items": { "type": "string", "format": "binary" }, "description": "One part per file." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued. One delivery per destination.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AlertAccepted" } } }
+          },
+          "200": {
+            "description": "Deduplicated (nothing sent) or an idempotent retry (the original alert).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AlertAccepted" } } }
+          },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "413": { "$ref": "#/components/responses/Problem" },
+          "415": { "$ref": "#/components/responses/Problem" },
+          "422": { "$ref": "#/components/responses/Problem" },
+          "429": {
+            "description": "Project rate limit hit.",
+            "headers": { "Retry-After": { "schema": { "type": "integer" }, "description": "Seconds to wait." } },
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          }
+        }
+      }
+    },
+    "/v1/alerts/{id}": {
+      "get": {
+        "operationId": "getAlert",
+        "summary": "Where an alert went",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": { "description": "The alert and its deliveries.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Alert" } } } },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "404": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/destinations": {
+      "get": {
+        "operationId": "listDestinations",
+        "summary": "What this key can send to",
+        "responses": {
+          "200": { "description": "The project, its channels and destinations.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Destinations" } } } },
+          "401": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/ping": {
+      "get": {
+        "operationId": "ping",
+        "summary": "Check a key",
+        "responses": {
+          "200": {
+            "description": "The key works.",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["ok", "project"], "properties": { "ok": { "type": "boolean" }, "project": { "type": "string", "description": "Project slug." } } } } }
+          },
+          "401": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": { "type": "http", "scheme": "bearer", "description": "An API key starting with rvn_live_." },
+      "header": { "type": "apiKey", "in": "header", "name": "X-Raven-Key" }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Error. `code` is stable and machine-readable.",
+        "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+      }
+    },
+    "schemas": {
+      "Level": { "type": "string", "enum": ["info", "warning", "critical"] },
+      "AlertIn": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": { "type": "string", "description": "The alert body, up to 64 KB." },
+          "level": { "$ref": "#/components/schemas/Level", "default": "info" },
+          "subject": { "type": "string", "maxLength": 300, "description": "Email subject, bold first line in chat apps." },
+          "format": { "type": "string", "enum": ["text", "markdown", "html"], "description": "Defaults to the project's setting." },
+          "tags": { "type": "array", "items": { "type": "string" }, "maxItems": 20, "description": "Used by routing rules." },
+          "metadata": { "type": "object", "additionalProperties": true, "description": "Shown as fields under the message." },
+          "destinations": { "type": "array", "items": { "type": "string" }, "description": "Destination slugs; skips routing." },
+          "channels": { "type": "array", "items": { "type": "string", "enum": ["email", "discord", "whatsapp"] }, "description": "Keep only destinations on these channels." },
+          "attachments": { "type": "array", "maxItems": 10, "items": { "$ref": "#/components/schemas/Attachment" } },
+          "dedupeKey": { "type": "string", "description": "Repeats with this key inside the project's dedupe window are counted, not sent." },
+          "expiresIn": { "type": "string", "examples": ["30m", "2h", "1d"], "description": "Drop the alert if it can't be delivered in time." }
+        }
+      },
+      "Attachment": {
+        "type": "object",
+        "description": "Either contentBase64 or url.",
+        "properties": {
+          "filename": { "type": "string" },
+          "contentType": { "type": "string" },
+          "contentBase64": { "type": "string", "contentEncoding": "base64" },
+          "url": { "type": "string", "format": "uri", "description": "Public URL Raven downloads when the alert arrives." }
+        }
+      },
+      "DeliveryStatus": { "type": "string", "enum": ["pending", "sending", "held", "sent", "failed", "expired", "suppressed", "cancelled"] },
+      "AlertAccepted": {
+        "type": "object",
+        "required": ["alertId", "deduplicated"],
+        "properties": {
+          "alertId": { "type": "string", "format": "uuid" },
+          "deduplicated": { "type": "boolean" },
+          "count": { "type": "integer", "description": "Times this dedupeKey was seen in the window (deduplicated only)." },
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "destination", "channel", "status"],
+              "properties": {
+                "id": { "type": "string", "format": "uuid" },
+                "destination": { "type": "string" },
+                "channel": { "type": "string" },
+                "status": { "$ref": "#/components/schemas/DeliveryStatus" },
+                "note": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "level": { "$ref": "#/components/schemas/Level" },
+          "subject": { "type": "string" },
+          "message": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "format": "uuid" },
+                "destination": { "type": "string" },
+                "channel": { "type": "string" },
+                "status": { "$ref": "#/components/schemas/DeliveryStatus" },
+                "attempts": { "type": "integer" },
+                "error": { "type": "string" },
+                "sentAt": { "type": "string", "format": "date-time" }
+              }
+            }
+          }
+        }
+      },
+      "Destinations": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": { "slug": { "type": "string" }, "name": { "type": "string" }, "enabled": { "type": "boolean" }, "defaultFormat": { "type": "string" } }
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "channel": { "type": "string" }, "available": { "type": "boolean" }, "destinations": { "type": "array", "items": { "type": "string" } } }
+            }
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": { "type": "string" },
+                "name": { "type": "string" },
+                "channel": { "type": "string" },
+                "provider": { "type": "string", "enum": ["smtp", "graph", "discord", "whatsapp"] },
+                "isDefault": { "type": "boolean" },
+                "minLevel": { "$ref": "#/components/schemas/Level" },
+                "status": { "type": "string", "description": "Connection health. Alerts to a destination that isn't up are held, not refused." },
+                "available": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": ["status", "code", "detail"],
+        "properties": {
+          "status": { "type": "integer" },
+          "code": { "type": "string", "examples": ["invalid_level", "unauthorized", "project_disabled", "no_destinations", "unknown_destination", "rate_limited"] },
+          "title": { "type": "string" },
+          "detail": { "type": "string" }
+        }
+      }
+    }
+  }
+}

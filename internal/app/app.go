@@ -153,8 +153,9 @@ func (a *App) apiRouter() http.Handler {
 	r.Get("/healthz", a.health)
 	a.API.Mount(r)
 	d := docs.Handler(a.Cfg.APIURL.String(), a.Admin.Version, a.Svc.AccentColor)
-	r.Handle("/docs", d)
-	r.Handle("/docs/static/*", d)
+	for _, p := range docs.Paths {
+		r.Handle(p, d)
+	}
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/docs", http.StatusFound) })
 	return r
 }

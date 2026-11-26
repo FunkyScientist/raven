@@ -1,0 +1,18 @@
+# Raven API
+
+> Send alerts to WhatsApp, Discord and email with one HTTP call. Authenticate with `Authorization: Bearer <key>` (keys start with `rvn_live_`). Base URL: {{.BaseURL}}
+
+POST {{.BaseURL}}/v1/alerts with a JSON body like `{"level":"warning","subject":"Disk 85%","message":"db-1 /var is at 85%"}`. Only `message` is required. A `202` means the alert is queued; delivery happens in the background.
+
+## Docs
+
+- [Full reference (Markdown)]({{.BaseURL}}/docs.md): every endpoint, field, response, error code and example in one file
+- [OpenAPI 3.1 spec]({{.BaseURL}}/openapi.json): machine-readable schema for the public API
+- [HTML docs]({{.BaseURL}}/docs): the same reference for people, with a key checker
+
+## Endpoints
+
+- [POST /v1/alerts]({{.BaseURL}}/docs.md#post-v1alerts): send an alert
+- [GET /v1/destinations]({{.BaseURL}}/docs.md#get-v1destinations): what this key can send to
+- [GET /v1/alerts/{id}]({{.BaseURL}}/docs.md#get-v1alertsid): where an alert went
+- [GET /v1/ping]({{.BaseURL}}/docs.md#get-v1ping): check a key
