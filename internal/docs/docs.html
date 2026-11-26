@@ -156,6 +156,15 @@ pre:not([hidden]) { animation: fade .2s ease-out; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .copy { position: relative; flex: none; margin-left: auto; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 7px; background: none; color: var(--subtle); transition: color .15s, background-color .15s; }
 .copy:hover { color: var(--fg); background: rgba(255,255,255,.07); }
+/* "With key": only after a key has been checked, and only on blocks that use one */
+.withkey { display: none; flex: none; align-items: center; gap: 6px; height: 26px; margin-left: auto; padding: 0 9px 0 8px; border: 0; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font: 500 12px "Geist", sans-serif; white-space: nowrap; transition: background-color .15s, color .15s; animation: fade .25s ease-out; }
+.withkey:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.withkey svg { width: 13px; height: 13px; }
+body.has-key .keyable .withkey { display: inline-flex; }
+body.has-key .keyable .withkey + .copy { margin-left: 4px; }
+.keynote { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+.keynote svg { width: 14px; height: 14px; flex: none; color: var(--accent); }
+.keynote strong { color: var(--fg); font-weight: 500; }
 .copy svg { width: 15px; height: 15px; grid-area: 1 / 1; transition: opacity .2s, transform .25s var(--ease); }
 .copy .ok { opacity: 0; transform: scale(.5); color: var(--accent); }
 .copy.done .ok { opacity: 1; transform: none; }
@@ -693,6 +702,7 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
     term: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="m4.5 6.5 2 1.5-2 1.5M8 10h3"/></svg>',
     json: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 2.5H5A1.5 1.5 0 0 0 3.5 4v2.5L2.5 8l1 1.5V12A1.5 1.5 0 0 0 5 13.5h.5M10.5 2.5h.5A1.5 1.5 0 0 1 12.5 4v2.5l1 1.5-1 1.5V12a1.5 1.5 0 0 1-1.5 1.5h-.5"/></svg>',
     head: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>',
+    key: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5.5" cy="10.5" r="3"/><path d="m7.6 8.4 6-6M11.5 4.5l2 2"/></svg>',
     text: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4A1.5 1.5 0 0 1 4 2.5h8A1.5 1.5 0 0 1 13.5 4v6a1.5 1.5 0 0 1-1.5 1.5H6l-3.5 2.5V4Z"/></svg>'
   };
 
@@ -708,6 +718,21 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
     return legacyCopy(text);
+  }
+  // the key that last passed "Check your key"; lives only in this page, never stored
+  var checkedKey = "";
+  // swap each way the examples read RAVEN_KEY for the key itself
+  function withKey(text, key) {
+    var q = JSON.stringify(key);
+    return text
+      .replace(/\$\{process\.env\.RAVEN_KEY\}/g, key)           // inside a JS template string
+      .replace(/\{os\.environ\[(['"])RAVEN_KEY\1\]\}/g, key)     // inside a Python f-string
+      .replace(/\$RAVEN_KEY\b/g, key)                            // shell
+      .replace(/process\.env\.RAVEN_KEY!?/g, q)
+      .replace(/os\.environ\[(['"])RAVEN_KEY\1\]/g, q)
+      .replace(/"Bearer "\+os\.Getenv\("RAVEN_KEY"\)/g, JSON.stringify("Bearer " + key))
+      .replace(/os\.Getenv\("RAVEN_KEY"\)/g, q)
+      .replace(/rvn_live_7Kq2…/g, key);                          // the header example
   }
   function copy(text, btn) {
     copyText(text).then(function () {
@@ -748,10 +773,26 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
       if (t && t.textContent.trim() === "Prompt") t.innerHTML = ICON.text + "Prompt";
     }
     var b = copyButton("Copy code");
-    b.addEventListener("click", function () {
+    function shown() {
       var pre = Array.prototype.find.call(box.querySelectorAll("pre"), function (p) { return !p.hidden; });
-      copy(pre.innerText.replace(/\n$/, ""), b);
-    });
+      return pre.innerText.replace(/\n$/, "");
+    }
+    b.addEventListener("click", function () { copy(shown(), b); });
+    // blocks that read the key from somewhere also get "With key" once a key is checked
+    if (Array.prototype.some.call(box.querySelectorAll("pre"), function (p) { return withKey(p.textContent, "x") !== p.textContent; })) {
+      box.classList.add("keyable");
+      var k = document.createElement("button");
+      k.type = "button"; k.className = "withkey"; k.title = "Copy with your key filled in";
+      k.innerHTML = ICON.key + "<span>With key</span>";
+      k.addEventListener("click", function () {
+        var label = k.querySelector("span");
+        copyText(withKey(shown(), checkedKey)).then(function () {
+          clearTimeout(k._t); label.textContent = "Copied";
+          k._t = setTimeout(function () { label.textContent = "With key"; }, 1500);
+        }, function () {});
+      });
+      bar.appendChild(k);
+    }
     bar.appendChild(b);
   });
   document.querySelectorAll("[data-copy]").forEach(function (b) {
@@ -869,6 +910,12 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
   // key checker
   var form = document.getElementById("keyform"), input = document.getElementById("key"), out = document.getElementById("result");
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function setKey(k) {
+    checkedKey = k;
+    document.body.classList.toggle("has-key", !!k);
+  }
+  // editing or clearing the key turns "With key" off again
+  input.addEventListener("input", function () { if (checkedKey && input.value.trim() !== checkedKey) setKey(""); });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var key = input.value.trim();
@@ -877,7 +924,8 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
     fetch(base + "/v1/destinations", { headers: { Authorization: "Bearer " + key } })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); })
       .then(function (r) {
-        if (!r.ok) { out.innerHTML = '<p class="err">' + esc(r.body.detail || ("Request failed (" + r.status + ")")) + "</p>"; return; }
+        if (!r.ok) { setKey(""); out.innerHTML = '<p class="err">' + esc(r.body.detail || ("Request failed (" + r.status + ")")) + "</p>"; return; }
+        setKey(key);
         var d = r.body, h = "";
         h += '<div class="proj"><strong>' + esc(d.project.name) + "</strong><code>" + esc(d.project.slug) + "</code>" +
              (d.project.enabled ? '<span class="badge">key works</span>' : '<span class="err">project is paused</span>') + "</div>";
@@ -893,6 +941,7 @@ rv.Go(raven.Warning, <span class="s">"Disk 85%"</span>, <span class="s">"db-1 /v
                 "</td><td>" + (x.isDefault ? "yes" : "") + "</td><td>" + (x.available ? "up" : esc(x.status.replace("_", " ")) + " (held until back)") + "</td></tr>";
             }).join("") + "</tbody></table></div>";
         }
+        h += '<p class="keynote">' + ICON.key + "<span>Examples on this page now have a <strong>With key</strong> button that copies them with this key filled in.</span></p>";
         out.innerHTML = h;
       })
       .catch(function () { out.innerHTML = '<p class="err">Couldn\'t reach Raven.</p>'; })
