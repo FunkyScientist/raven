@@ -30,7 +30,7 @@ export function AlertFiltersBar({ value, onChange, hideProject }: { value: Alert
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => e.key === "Escape" && q && (e.stopPropagation(), setQ(""))}
-          placeholder="Search subject or message"
+          placeholder="Search subject, message or alert ID"
           className="pl-8 pr-8"
         />
         {q && (

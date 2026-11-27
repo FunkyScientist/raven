@@ -7,11 +7,13 @@ import { Activity, Palette, ArrowDown, ArrowUp, Bell, Boxes, CornerDownLeft, Key
 import { projectsQuery } from "@/features/projects/queries";
 import { connectionsQuery } from "@/features/connections/queries";
 import { KindIcon } from "@/features/connections/kinds";
-import { StatusDot } from "@/components/status";
+import { LevelBar, StatusDot } from "@/components/status";
+import { unwrap } from "@/lib/api/client";
 import { Kbd } from "@/components/page";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { api } from "@/lib/api/client";
 import { modKey } from "@/lib/hooks";
+import { timeAgo } from "@/lib/format";
 
 const listeners = new Set<() => void>();
 export function openCommandMenu() {
@@ -52,6 +54,22 @@ export function CommandMenu() {
   const qc = useQueryClient();
   const { data: projects } = useQuery({ ...projectsQuery, enabled: open });
   const { data: connections } = useQuery({ ...connectionsQuery, enabled: open });
+  const [search, setSearch] = useState("");
+  const [term, setTerm] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setTerm(search.trim()), 200);
+    return () => clearTimeout(t);
+  }, [search]);
+  useEffect(() => {
+    if (!open) setSearch("");
+  }, [open]);
+  const { data: alerts } = useQuery({
+    queryKey: ["alerts", "command", term],
+    queryFn: () => unwrap(api.GET("/alerts", { params: { query: { q: term, limit: 6 } } })),
+    enabled: open && term.length >= 3,
+    staleTime: 10_000,
+    placeholderData: (prev) => prev,
+  });
 
   useEffect(() => {
     const l = () => setOpen(true);
@@ -113,7 +131,7 @@ export function CommandMenu() {
             <Command loop>
               <div className="flex items-center gap-2.5 border-b border-border px-4">
                 <Search className="size-4 shrink-0 text-fg-subtle" />
-                <Command.Input placeholder="Search pages, projects, connections…" className="h-12 w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle" />
+                <Command.Input value={search} onValueChange={setSearch} placeholder="Search pages, projects, connections, alerts…" className="h-12 w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-subtle" />
                 <Kbd>Esc</Kbd>
               </div>
               <Command.List className="max-h-[min(60vh,380px)] overflow-y-auto scroll-py-2 pb-2">
@@ -162,6 +180,25 @@ export function CommandMenu() {
                       <Command.Item key={p.id} value={`project ${p.name} ${p.slug}`} onSelect={() => go("/projects/$slug", { slug: p.slug })} className={item}>
                         <Boxes /> {p.name}
                         <span className="ml-auto font-mono text-[11px] text-fg-subtle">{p.slug}</span>
+                      </Command.Item>
+                    ))}
+                  </Command.Group>
+                )}
+                {term.length >= 3 && !!alerts?.items.length && (
+                  <Command.Group heading="Alerts" className={group} forceMount>
+                    {alerts.items.map((a) => (
+                      <Command.Item
+                        key={a.id}
+                        value={`alert ${a.id}`}
+                        keywords={[search]}
+                        forceMount
+                        onSelect={() => go("/alerts", undefined, { alert: a.id })}
+                        className={item}
+                      >
+                        <LevelBar level={a.level} className="h-4" />
+                        <span className="min-w-0 flex-1 truncate">{a.subject}</span>
+                        <span className="shrink-0 font-mono text-[11px] text-fg-subtle">{a.id.slice(0, 8)}</span>
+                        <span className="w-14 shrink-0 text-right text-[11px] text-fg-subtle">{timeAgo(a.createdAt)}</span>
                       </Command.Item>
                     ))}
                   </Command.Group>
