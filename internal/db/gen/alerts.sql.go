@@ -452,7 +452,7 @@ SELECT a.id, a.project_id, a.level, a.subject, a.message, a.tags, a.created_at, 
 FROM alerts a JOIN projects p ON p.id = a.project_id
 WHERE ($2::uuid IS NULL OR a.project_id = $2)
   AND ($3::alert_level IS NULL OR a.level = $3)
-  AND ($4::text IS NULL OR a.subject ILIKE '%' || $4 || '%' OR a.message ILIKE '%' || $4 || '%' OR a.id::text LIKE lower($4) || '%')
+  AND ($4::text IS NULL OR a.subject ILIKE '%' || $4 || '%' OR a.message ILIKE '%' || $4 || '%' OR a.id::text LIKE lower($4) || '%' OR (length($4) >= 6 AND a.id::text LIKE '%' || lower($4)))
   AND ($5::delivery_status IS NULL OR EXISTS (SELECT 1 FROM deliveries dl WHERE dl.alert_id = a.id AND dl.status = $5))
   AND ($6::timestamptz IS NULL OR (a.created_at, a.id) < ($6, $7::uuid))
 ORDER BY a.created_at DESC, a.id DESC

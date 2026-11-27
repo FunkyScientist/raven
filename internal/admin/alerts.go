@@ -131,7 +131,8 @@ func (s *Server) registerAlerts(api huma.API) {
 				st := gen.DeliveryStatus(in.Status)
 				arg.Status = &st
 			}
-			if q := strings.TrimSpace(in.Q); q != "" {
+			// "#a1b2c3" is how alerts show their short ID in messages.
+			if q := strings.TrimPrefix(strings.TrimSpace(in.Q), "#"); q != "" {
 				arg.Q = &q
 			}
 			if in.Cursor != "" {

@@ -84,7 +84,7 @@ SELECT a.id, a.project_id, a.level, a.subject, a.message, a.tags, a.created_at, 
 FROM alerts a JOIN projects p ON p.id = a.project_id
 WHERE (sqlc.narg('project')::uuid IS NULL OR a.project_id = sqlc.narg('project'))
   AND (sqlc.narg('level')::alert_level IS NULL OR a.level = sqlc.narg('level'))
-  AND (sqlc.narg('q')::text IS NULL OR a.subject ILIKE '%' || sqlc.narg('q') || '%' OR a.message ILIKE '%' || sqlc.narg('q') || '%' OR a.id::text LIKE lower(sqlc.narg('q')) || '%')
+  AND (sqlc.narg('q')::text IS NULL OR a.subject ILIKE '%' || sqlc.narg('q') || '%' OR a.message ILIKE '%' || sqlc.narg('q') || '%' OR a.id::text LIKE lower(sqlc.narg('q')) || '%' OR (length(sqlc.narg('q')) >= 6 AND a.id::text LIKE '%' || lower(sqlc.narg('q'))))
   AND (sqlc.narg('status')::delivery_status IS NULL OR EXISTS (SELECT 1 FROM deliveries dl WHERE dl.alert_id = a.id AND dl.status = sqlc.narg('status')))
   AND (sqlc.narg('before_at')::timestamptz IS NULL OR (a.created_at, a.id) < (sqlc.narg('before_at'), sqlc.narg('before_id')::uuid))
 ORDER BY a.created_at DESC, a.id DESC

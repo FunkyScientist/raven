@@ -70,6 +70,7 @@ export function CommandMenu() {
     staleTime: 10_000,
     placeholderData: (prev) => prev,
   });
+  const showAlerts = term.length >= 3 && !!alerts?.items.length;
 
   useEffect(() => {
     const l = () => setOpen(true);
@@ -135,7 +136,7 @@ export function CommandMenu() {
                 <Kbd>Esc</Kbd>
               </div>
               <Command.List className="max-h-[min(60vh,380px)] overflow-y-auto scroll-py-2 pb-2">
-                <Command.Empty className="py-10 text-center text-[13px] text-fg-subtle">Nothing matches that.</Command.Empty>
+                {!showAlerts && <Command.Empty className="py-10 text-center text-[13px] text-fg-subtle">Nothing matches that.</Command.Empty>}
                 <Command.Group heading="Pages" className={group}>
                   {pages.map((p) => (
                     <Command.Item key={p.to} value={p.label} onSelect={() => go(p.to)} className={item}>
@@ -184,9 +185,9 @@ export function CommandMenu() {
                     ))}
                   </Command.Group>
                 )}
-                {term.length >= 3 && !!alerts?.items.length && (
+                {showAlerts && (
                   <Command.Group heading="Alerts" className={group} forceMount>
-                    {alerts.items.map((a) => (
+                    {alerts!.items.map((a) => (
                       <Command.Item
                         key={a.id}
                         value={`alert ${a.id}`}
