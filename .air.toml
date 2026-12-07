@@ -4,7 +4,7 @@ tmp_dir = "tmp"
 [build]
   cmd = "go build -o ./tmp/raven.exe ./cmd/raven"
   entrypoint = ["./tmp/raven.exe", "serve"]
-  include_ext = ["go", "sql"]
+  include_ext = ["go", "sql", "html", "md", "txt", "json"]
   exclude_dir = ["web", "tmp", "bin", "data", "internal/web/dist"]
   delay = 300
   kill_delay = "2s"

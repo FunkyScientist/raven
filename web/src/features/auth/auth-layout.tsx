@@ -17,7 +17,7 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
         <div className="mb-7 flex flex-col items-center text-center">
           <div className="relative mb-6">
             <div aria-hidden className="absolute inset-0 scale-[2.2] rounded-full bg-accent/15 blur-2xl" />
-            <Logo className="relative size-11 drop-shadow-[0_8px_24px_oklch(0_0_0/0.5)]" />
+            <Logo boxed className="relative size-11 drop-shadow-[0_8px_24px_oklch(0_0_0/0.5)]" />
           </div>
           <h1 className="text-[22px] font-semibold tracking-[-0.02em]">{title}</h1>
           {subtitle && <p className="mt-1.5 text-[13px] text-fg-muted">{subtitle}</p>}
