@@ -1,12 +1,68 @@
-# Raven
+<p align="center">
+  <img src=".github/assets/logo.svg" width="88" height="88" alt="Raven logo">
+</p>
 
-A self-hosted alerting hub. Deploy it once, create a project per app, connect your channels, and send alerts from anywhere with one HTTP call.
+<h1 align="center">Raven</h1>
+
+<p align="center">
+  A self-hosted alerting hub. Deploy it once, connect your channels,<br>
+  and send alerts to WhatsApp, Discord and email from any app with one HTTP call.
+</p>
+
+<p align="center">
+  <a href="#run-it-locally">Run it locally</a> ·
+  <a href="#deploy">Deploy</a> ·
+  <a href="#send-an-alert">API</a> ·
+  <a href="#clients">Clients</a> ·
+  <a href="#security">Security</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-c4f04d?style=flat-square&labelColor=171717" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Go-1.26+-c4f04d?style=flat-square&labelColor=171717" alt="Go 1.26+">
+  <img src="https://img.shields.io/badge/Postgres-17-c4f04d?style=flat-square&labelColor=171717" alt="Postgres 17">
+</p>
+
+<p align="center">
+  <img src="showcase/01-overview.png" alt="Raven overview: alert volume, delivery rate, held alerts and connection health" width="100%">
+</p>
+
+## Why Raven
 
 - **Channels:** WhatsApp (linked device), Discord webhooks, email over SMTP (Gmail preset) or Microsoft 365 (Graph)
 - **Reliable:** every alert is stored and queued before Raven answers. Retries with backoff, alerts held while a connection is down and released (or folded into a digest) when it's back
 - **Watches itself:** health checks on every connection, instant WhatsApp logout detection, and system alerts about Raven sent over a different channel
 - **One binary** (API + workers + dashboard) plus Postgres, with Caddy in front for TLS
 - **Secure by default:** passkeys, encrypted secrets, hashed API keys, audit log
+
+## Screens
+
+<table>
+  <tr>
+    <td width="50%"><img src="showcase/09-alerts.png" alt="Alert list with delivery status per alert"><br><sub><b>Alerts.</b> Everything Raven received and where each one went.</sub></td>
+    <td width="50%"><img src="showcase/10-alert-detail.png" alt="Alert detail drawer with deliveries and metadata"><br><sub><b>Alert detail.</b> Per-destination deliveries, dedupe count, metadata.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="showcase/04-checkout-routing.png" alt="Routing rules for a project"><br><sub><b>Routing.</b> Rules by level and tag, top to bottom, with defaults.</sub></td>
+    <td width="50%"><img src="showcase/08-connections.png" alt="Connections list with health status"><br><sub><b>Connections.</b> Health-checked, with held alerts when one is down.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="showcase/15-whatsapp-qr.png" alt="Linking WhatsApp with a QR code"><br><sub><b>WhatsApp linking.</b> Scan a QR code or use a phone-number code.</sub></td>
+    <td width="50%"><img src="showcase/17-whatsapp-groups.png" alt="Picking a WhatsApp group as a destination"><br><sub><b>Destinations.</b> Pick a WhatsApp group, Discord channel or mailbox.</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary>More screens</summary>
+<br>
+
+| | |
+|---|---|
+| ![Projects](showcase/02-projects.png) | ![API keys](showcase/11-api-keys.png) |
+| ![Destinations](showcase/03-checkout-destinations.png) | ![Project settings](showcase/12-checkout-settings.png) |
+| ![Add a connection](showcase/13-add-connection.png) | ![WhatsApp linked](showcase/16-whatsapp-linked.png) |
+
+</details>
 
 ## Send an alert
 
@@ -47,7 +103,7 @@ Full API docs, with examples in curl, JavaScript, Python and Go and a live key c
 
 Each one has no dependencies, doesn't throw or raise by default (failures are returned and logged), times out after 3 s, and retries once on network errors with the same idempotency key.
 
-**Go** (`clients/go`)
+**Go** (`go get github.com/FunkyScientist/raven/clients/go`)
 
 ```go
 rv := raven.New(os.Getenv("RAVEN_URL"), os.Getenv("RAVEN_KEY"))
@@ -56,7 +112,7 @@ rv.Critical(ctx, "Payment sync failed", "Stripe webhook 500 x3",
 rv.Go(raven.Warning, "Disk 85%", "db-1 /var at 85%") // fire and forget
 ```
 
-**TypeScript** (`clients/ts`, works in Node 18+, Bun, Deno, edge runtimes)
+**TypeScript** (`clients/ts`, a single file you can copy or build; works in Node 18+, Bun, Deno, edge runtimes)
 
 ```ts
 import { Raven } from "@funkyscientist/raven-client";
@@ -64,7 +120,7 @@ const raven = new Raven({ url: process.env.RAVEN_URL!, key: process.env.RAVEN_KE
 await raven.critical("Payment sync failed", "Stripe webhook 500 x3", { tags: ["payments"] });
 ```
 
-**Python** (`clients/python`, 3.9+)
+**Python** (3.9+, `pip install "git+https://github.com/FunkyScientist/raven#subdirectory=clients/python"`)
 
 ```python
 from raven_alerts import Raven, attach_file
@@ -172,3 +228,13 @@ raven admin rotate-key                          # after setting a new RAVEN_MAST
 ## Stack
 
 Go (chi, Huma, pgx, sqlc, goose, River, whatsmeow, go-mail, go-webauthn) · Postgres 17 · React 19, TanStack Router and Query, Tailwind v4, Geist · Caddy
+
+## Contributing
+
+Issues and pull requests are welcome. For anything bigger than a fix, open an issue first so we can agree on the approach. Run `make test` (or `go test ./...` and `npm run typecheck` in `web/`) before sending a PR.
+
+Found a security problem? Please don't open a public issue: report it privately through GitHub's **Security → Report a vulnerability** on this repository.
+
+## License
+
+[MIT](LICENSE)
