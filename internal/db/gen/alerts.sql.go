@@ -148,6 +148,26 @@ func (q *Queries) GetAlertByIdempotency(ctx context.Context, arg GetAlertByIdemp
 	return i, err
 }
 
+const getAttachment = `-- name: GetAttachment :one
+SELECT id, alert_id, filename, content_type, size_bytes, sha256, storage_path, purged_at FROM alert_attachments WHERE id = $1
+`
+
+func (q *Queries) GetAttachment(ctx context.Context, id uuid.UUID) (AlertAttachment, error) {
+	row := q.db.QueryRow(ctx, getAttachment, id)
+	var i AlertAttachment
+	err := row.Scan(
+		&i.ID,
+		&i.AlertID,
+		&i.Filename,
+		&i.ContentType,
+		&i.SizeBytes,
+		&i.Sha256,
+		&i.StoragePath,
+		&i.PurgedAt,
+	)
+	return i, err
+}
+
 const getDedupe = `-- name: GetDedupe :one
 SELECT project_id, dedupe_key, alert_id, first_seen, last_seen, count FROM dedupe_state WHERE project_id = $1 AND dedupe_key = $2 FOR UPDATE
 `

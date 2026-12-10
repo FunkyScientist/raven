@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Paperclip, RotateCw, X } from "lucide-react";
+import { Download, ExternalLink, Paperclip, RotateCw, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, SheetContent } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
@@ -125,11 +125,7 @@ function DrawerBody({ id }: { id: string }) {
             <Block title="Attachments">
               <div className="space-y-1.5">
                 {a.attachments.map((f) => (
-                  <div key={f.id} className="flex items-center gap-2.5 rounded-md border border-border bg-surface px-3 py-2 text-[13px]">
-                    <Paperclip className="size-3.5 text-fg-subtle" />
-                    <span className="min-w-0 flex-1 truncate">{f.filename}</span>
-                    <span className="text-xs text-fg-subtle">{f.purged ? "purged" : bytes(f.size)}</span>
-                  </div>
+                  <AttachmentRow key={f.id} file={f} />
                 ))}
               </div>
             </Block>
@@ -181,5 +177,44 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
       <h4 className="text-xs font-medium uppercase tracking-wider text-fg-subtle">{title}</h4>
       {children}
     </section>
+  );
+}
+
+type Attachment = { id: string; filename: string; contentType: string; size: number; purged: boolean };
+
+const previewable = (ct: string) => ct.startsWith("image/") && !ct.startsWith("image/svg");
+
+function AttachmentRow({ file: f }: { file: Attachment }) {
+  const url = `/admin/api/attachments/${f.id}`;
+  const link = "grid size-6 place-items-center rounded text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg";
+  return (
+    <div className="overflow-hidden rounded-md border border-border bg-surface text-[13px]">
+      {!f.purged && previewable(f.contentType) && (
+        <a href={url} target="_blank" rel="noreferrer" className="block border-b border-border bg-bg">
+          <img src={url} alt={f.filename} loading="lazy" className="mx-auto max-h-56 object-contain" />
+        </a>
+      )}
+      <div className="flex items-center gap-2.5 px-3 py-2">
+        <Paperclip className="size-3.5 shrink-0 text-fg-subtle" />
+        {f.purged ? (
+          <span className="min-w-0 flex-1 truncate text-fg-muted">{f.filename}</span>
+        ) : (
+          <a href={url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate hover:underline">
+            {f.filename}
+          </a>
+        )}
+        <span className="text-xs text-fg-subtle">{f.purged ? "purged" : bytes(f.size)}</span>
+        {!f.purged && (
+          <span className="-mr-1 flex items-center">
+            <a href={url} target="_blank" rel="noreferrer" className={link} title="Open" aria-label={`Open ${f.filename}`}>
+              <ExternalLink className="size-3.5" />
+            </a>
+            <a href={`${url}?download=1`} download={f.filename} className={link} title="Download" aria-label={`Download ${f.filename}`}>
+              <Download className="size-3.5" />
+            </a>
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
