@@ -16,6 +16,9 @@ VALUES ($1, $2, $3, $4, $5, $6, $7);
 -- name: ListAttachments :many
 SELECT * FROM alert_attachments WHERE alert_id = $1 ORDER BY filename;
 
+-- name: GetAttachment :one
+SELECT * FROM alert_attachments WHERE id = $1;
+
 -- name: InsertDelivery :one
 INSERT INTO deliveries (id, alert_id, destination_id, connection_id, status, held_since, digest_body)
 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *;

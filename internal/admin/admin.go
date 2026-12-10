@@ -84,6 +84,7 @@ func (s *Server) Mount(r chi.Router) {
 			httpx.JSON(w, 200, s.api.OpenAPI())
 		})
 		r.Get("/events", s.requireFull(s.events))
+		r.Get("/attachments/{id}", s.requireFull(s.attachment))
 		r.NotFound(func(w http.ResponseWriter, r *http.Request) {
 			if sess := sessionFrom(r.Context()); sess == nil || sess.Stage != "full" {
 				httpx.Error(w, 401, "unauthorized", "Sign in required")
